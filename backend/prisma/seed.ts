@@ -76,19 +76,23 @@ async function main() {
 
   // 2. Setup Categories avec l'icône corrigée pour Agricole
   logger.log('🏷️ Création des catégories...');
+  // ── 15 catégories WapiBei Goma ──────────────────────────────────────────────
   const categoriesData = [
-    { name: 'Agricole', icon: 'potted_plant', colorClass: 'text-emerald-500', bgClass: 'bg-emerald-50' },
-    { name: 'High-Tech', icon: 'smartphone', colorClass: 'text-blue-500', bgClass: 'bg-blue-50' },
-    { name: 'Mode', icon: 'checkroom', colorClass: 'text-pink-500', bgClass: 'bg-pink-50' },
-    { name: 'Maison', icon: 'home', colorClass: 'text-purple-500', bgClass: 'bg-purple-50' },
-    { name: 'Alimentation', icon: 'restaurant', colorClass: 'text-orange-500', bgClass: 'bg-orange-50' },
-    { name: 'Beauté & Santé', icon: 'health_and_safety', colorClass: 'text-rose-500', bgClass: 'bg-rose-50' },
-    { name: 'Sport & Loisirs', icon: 'sports_soccer', colorClass: 'text-cyan-500', bgClass: 'bg-cyan-50' },
-    { name: 'Auto & Moto', icon: 'directions_car', colorClass: 'text-slate-500', bgClass: 'bg-slate-50' },
-    { name: 'Boutique Express', icon: 'local_mall', colorClass: 'text-amber-500', bgClass: 'bg-amber-50' },
-    { name: 'Services & Travaux', icon: 'construction', colorClass: 'text-indigo-500', bgClass: 'bg-indigo-50' },
-    { name: 'Bureautique', icon: 'print', colorClass: 'text-zinc-500', bgClass: 'bg-zinc-50' },
-    { name: 'Divers', icon: 'category', colorClass: 'text-gray-500', bgClass: 'bg-gray-50' },
+    { name: 'Électronique',         icon: 'smartphone',       colorClass: 'text-blue-500',    bgClass: 'bg-blue-50'    },
+    { name: 'Énergie',              icon: 'solar_power',      colorClass: 'text-amber-500',   bgClass: 'bg-amber-50'   },
+    { name: 'Alimentation',         icon: 'restaurant',       colorClass: 'text-orange-500',  bgClass: 'bg-orange-50'  },
+    { name: 'Mode',                 icon: 'checkroom',        colorClass: 'text-pink-500',    bgClass: 'bg-pink-50'    },
+    { name: 'Maison',               icon: 'home',             colorClass: 'text-purple-500',  bgClass: 'bg-purple-50'  },
+    { name: 'Agriculture',          icon: 'potted_plant',     colorClass: 'text-emerald-500', bgClass: 'bg-emerald-50' },
+    { name: 'Automobile',           icon: 'directions_car',   colorClass: 'text-slate-500',   bgClass: 'bg-slate-50'   },
+    { name: 'Beauté & Bien-être',   icon: 'health_and_safety',colorClass: 'text-rose-500',    bgClass: 'bg-rose-50'    },
+    { name: 'Services',             icon: 'handyman',         colorClass: 'text-indigo-500',  bgClass: 'bg-indigo-50'  },
+    { name: 'Informatique',         icon: 'computer',         colorClass: 'text-cyan-500',    bgClass: 'bg-cyan-50'    },
+    { name: 'Sport & Loisirs',      icon: 'sports_soccer',    colorClass: 'text-teal-500',    bgClass: 'bg-teal-50'    },
+    { name: 'Bébé & Enfants',       icon: 'child_care',       colorClass: 'text-sky-500',     bgClass: 'bg-sky-50'     },
+    { name: 'Construction',         icon: 'construction',     colorClass: 'text-stone-500',   bgClass: 'bg-stone-50'   },
+    { name: 'Immobilier',           icon: 'apartment',        colorClass: 'text-zinc-500',    bgClass: 'bg-zinc-50'    },
+    { name: 'Éducation & Formation',icon: 'menu_book',        colorClass: 'text-violet-500',  bgClass: 'bg-violet-50'  },
   ];
 
   for (const cat of categoriesData) {

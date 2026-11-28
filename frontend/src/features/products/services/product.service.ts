@@ -1,6 +1,7 @@
 import { api } from '@/lib/axios';
 import { Product, Category } from '../types';
 import { ApiResponse } from '@/types/api';
+import { mockCategories } from '../data/mocks';
 
 export async function getProducts(params?: {
   categoryId?: number;
@@ -23,17 +24,11 @@ export async function getProducts(params?: {
 }
 
 export async function getCategories(): Promise<ApiResponse<Category[]>> {
-  try {
-    const response = await api.get<ApiResponse<Category[]>>('/categories');
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching categories:', error);
-    return {
-      success: false,
-      data: [],
-      message: "Erreur lors de la récupération des catégories",
-    };
-  }
+  // Mode mock activé : on retourne directement les 15 catégories WapiBei
+  return {
+    success: true,
+    data: mockCategories,
+  };
 }
 
 export async function getProductById(id: string): Promise<ApiResponse<Product>> {
