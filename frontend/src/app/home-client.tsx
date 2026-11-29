@@ -98,26 +98,6 @@ export function HomeClient({ initialSections }: HomeClientProps) {
   }
 
   return (
-    <HomeView
-      deals={initialSections.deals || []}
-      newArrivals={initialSections.newArrivals || []}
-      recommendations={recommendations}
-      bestSellers={initialSections.bestSellers || []}
-      categories={initialSections.categories || []}
-      heroSlides={initialSections.heroSlides || []}
-      stores={initialSections.sellers || []}
-      howItWorksSteps={initialSections.howItWorksSteps || []}
-      loading={{
-        categories: false,
-        content: false,
-        stores: false,
-        deals: false,
-        newArrivals: false,
-        recommendations: !recommendationsLoaded,
-        bestSellers: false,
-      }}
-      recommendationsRef={recommendationsRef}
-      bestSellersRef={bestSellersRef}
-    />
+    <HomeView categories={initialSections.categories || []} />
   );
 }
