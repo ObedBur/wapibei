@@ -50,6 +50,7 @@ export interface StoreProfileHeaderProps {
   followersCount?: number;
   isFollowed?: boolean;
   fullWidth?: boolean;
+  compactSpacing?: boolean;
   onFollowToggle?: () => void;
 }
 
@@ -99,6 +100,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
   followersCount = 1800,
   isFollowed: initialFollowed = false,
   fullWidth = true,
+  compactSpacing = false,
   onFollowToggle,
 }) => {
   const [isFollowed, setIsFollowed] = useState(initialFollowed);
@@ -143,7 +145,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
     <div className="w-full flex flex-col flex-1">
       {/* ── BANNIÈRE SLIDER IMMERSIVE (5 IMAGES MINIMUM) ───────────── */}
       <div
-        className="relative w-full h-72 sm:h-96 md:h-[440px] lg:h-[480px] overflow-hidden bg-neutral-900 select-none group"
+        className="relative w-full h-[280px] min-[380px]:h-72 sm:h-96 md:h-[440px] lg:h-[480px] overflow-hidden bg-neutral-900 select-none group"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -171,7 +173,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
           type="button"
           onClick={prevSlide}
           aria-label="Image précédente"
-          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white/90 backdrop-blur-md border border-white/10 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none"
+          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white/90 backdrop-blur-md border border-white/10 transition-all opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none"
         >
           <ChevronLeft className="w-5 h-5" strokeWidth={2} />
         </button>
@@ -180,19 +182,19 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
           type="button"
           onClick={nextSlide}
           aria-label="Image suivante"
-          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white/90 backdrop-blur-md border border-white/10 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none"
+          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/40 hover:bg-black/75 text-white/90 backdrop-blur-md border border-white/10 transition-all opacity-100 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none"
         >
           <ChevronRight className="w-5 h-5" strokeWidth={2} />
         </button>
 
         {/* Badges en haut à droite */}
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-8 flex flex-wrap items-center gap-2.5 z-20">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/95 dark:bg-[#111]/90 backdrop-blur-md border border-white/20 shadow-sm text-xs font-semibold text-[#2D5A27]">
+        <div className="absolute left-3 right-3 top-3 z-20 flex flex-wrap items-center justify-end gap-2 sm:left-auto sm:right-8 sm:top-6">
+          <div className="inline-flex max-w-full items-center gap-1.5 border border-white/20 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#2D5A27] shadow-sm dark:bg-[#111]/90 sm:px-3 sm:text-xs">
             <ShieldCheck className="w-4 h-4 text-[#2D5A27]" strokeWidth={2} />
-            <span>Boutique Partenaire Agréée</span>
+            <span className="truncate">Boutique Partenaire Agréée</span>
           </div>
 
-          <div className="inline-flex items-center px-3 py-1 bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-mono font-medium text-white/90 shadow-sm">
+          <div className="hidden items-center border border-white/15 bg-black/60 px-3 py-1 text-[11px] font-mono font-medium text-white/90 shadow-sm sm:inline-flex">
             ID: {partnerId}
           </div>
         </div>
@@ -221,14 +223,14 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
       </div>
 
       {/* ── CARTE D'INFOS DU VENDEUR (SANS BORDER RADIUS) ──────────── */}
-      <div className="w-full max-w-6xl mx-auto -mt-24 sm:-mt-32 md:-mt-36 relative z-30 px-3 sm:px-6 pb-12 sm:pb-16 flex-1">
-        <div className="bg-white dark:bg-[#141414] rounded-none border border-black/10 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-5 sm:p-7">
+      <div className={`w-full max-w-6xl mx-auto -mt-24 sm:-mt-32 md:-mt-36 relative z-30 px-3 sm:px-6 flex-1 ${compactSpacing ? 'pb-8 sm:pb-10' : 'pb-12 sm:pb-16'}`}>
+        <div className="bg-white dark:bg-[#141414] rounded-none border border-black/10 dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-4 min-[380px]:p-5 sm:p-7">
           
           {/* Ligne principale épurée : Identité vs Action */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             
             {/* Gauche : Logo + Titre + Localisation & Note */}
-            <div className="flex items-center gap-4 sm:gap-5">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-5">
               {/* Logo de la boutique (Sans border-radius) */}
               <div className="shrink-0 relative">
                 {avatarUrl ? (
@@ -251,9 +253,9 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
               </div>
 
               {/* Infos textuelles calmes */}
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white tracking-tight leading-snug">
+                  <h1 className="break-words text-lg font-bold leading-snug tracking-tight text-neutral-900 dark:text-white min-[380px]:text-xl sm:text-2xl">
                     {name}
                   </h1>
                   {verified && (
@@ -281,12 +283,12 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
             </div>
 
             {/* Droite : 2 boutons essentiels sans border-radius */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex w-full shrink-0 items-center gap-2.5 md:w-auto">
               <Link
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-none bg-[#2D5A27] hover:bg-[#23471f] text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors active:scale-[0.98]"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-none bg-[#2D5A27] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#23471f] active:scale-[0.98] sm:flex-none sm:px-5 sm:text-sm"
               >
                 <MessageCircle className="w-4 h-4" strokeWidth={2} />
                 <span>WhatsApp</span>
@@ -295,7 +297,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
               <button
                 type="button"
                 onClick={handleFollowClick}
-                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-none text-xs font-semibold border transition-colors active:scale-[0.98] ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-none text-xs font-semibold border transition-colors active:scale-[0.98] ${
                   isFollowed
                     ? 'bg-[#E67E22]/10 text-[#E67E22] border-[#E67E22]/30'
                     : 'bg-neutral-50 dark:bg-white/5 hover:bg-neutral-100 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-200 border-neutral-200/80 dark:border-white/10'
@@ -311,7 +313,7 @@ export const StoreProfileHeader: React.FC<StoreProfileHeaderProps> = ({
 
               <a
                 href={`tel:${phone}`}
-                className="inline-flex items-center justify-center p-2.5 rounded-none text-xs font-semibold bg-neutral-50 dark:bg-white/5 hover:bg-neutral-100 dark:hover:bg-white/10 text-neutral-700 dark:text-neutral-200 border border-neutral-200/80 dark:border-white/10 transition-colors active:scale-[0.98]"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-neutral-200/80 bg-neutral-50 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
                 title="Appeler le comptoir"
               >
                 <Phone className="w-4 h-4 text-neutral-600 dark:text-neutral-300" strokeWidth={1.75} />

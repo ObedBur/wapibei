@@ -13,6 +13,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useT } from "@/i18n/useT";
 import { useAppNotifications } from "@/hooks/useAppNotifications";
 import { getCategories } from "@/features/products/services/product.service";
+import { mockCategories } from "@/features/products/data/mocks";
 import { Category } from "@/types/category.types";
 import { translateCategoryName } from "@/i18n/categoryNames";
 
@@ -55,18 +56,18 @@ const HeaderOverlays = ({
   const modeCat = findCategoryByKeywords(["mode", "fashion", "vêtement", "vetement"]);
 
   const navLinks = [
-    { id: "/products", label: "Meilleures offres", icon: "local_fire_department", highlight: true },
-    { id: "/products?sortBy=newest", label: "Nouveautés", icon: "fiber_new" },
-    { id: "/sellers", label: "Boutiques", icon: "store" },
-    { id: "/compare", label: "Comparer", icon: "compare_arrows" },
+    { id: "/products", label: t("home.homeView.dealsTitle"), icon: "local_fire_department", highlight: true },
+    { id: "/products?sortBy=newest", label: t("home.homeView.newTitle"), icon: "fiber_new" },
+    { id: "/sellers", label: t("search.shops"), icon: "store" },
+    { id: "/compare", label: t("header.nav.compare"), icon: "compare_arrows" },
     {
       id: techCat ? `/products?category=${techCat.id}` : "/products?search=Électronique",
-      label: techCat ? translateCategoryName(techCat.name, t) : "Électronique",
+      label: techCat ? translateCategoryName(techCat.name, t) : t("home.categories.names.electronique"),
       icon: "devices",
     },
     {
       id: modeCat ? `/products?category=${modeCat.id}` : "/products?search=Mode",
-      label: modeCat ? translateCategoryName(modeCat.name, t) : "Mode",
+      label: modeCat ? translateCategoryName(modeCat.name, t) : t("home.categories.names.mode"),
       icon: "checkroom",
     },
   ];
@@ -186,15 +187,15 @@ export const Header = () => {
   const pathname = usePathname();
   const { totalItems } = useCart();
   const { isAuthenticated, isLoading, user, logout } = useAuth();
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>(mockCategories);
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     getCategories()
       .then((res) => {
-        if (mounted && res.success) {
-          setCategories(res.data || []);
+        if (mounted && res.success && res.data?.length) {
+          setCategories(res.data);
         }
       })
       .finally(() => {
@@ -206,7 +207,7 @@ export const Header = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 dark:bg-[#111]/80 backdrop-blur-lg border-b border-gray-100/50 dark:border-white/5">
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-[#111]">
       <HeaderOverlays
         key={pathname}
         pathname={pathname}

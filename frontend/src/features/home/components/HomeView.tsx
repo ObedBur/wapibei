@@ -12,7 +12,6 @@ import { Category } from "@/features/products/types";
 
 export interface HomeViewProps {
   categories?: Category[];
-  [key: string]: any;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({ categories }) => {
@@ -20,7 +19,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ categories }) => {
 
   return (
     <main className="flex flex-col flex-1 min-h-[calc(100vh-116px)] bg-neutral-100/60 dark:bg-black pb-0">
-      <StoreProfileHeader fullWidth />
+      <StoreProfileHeader fullWidth compactSpacing />
       <CategoriesGrid categories={activeCategories} />
       <PriceComparatorSection />
       <SectorShowcasesSection />

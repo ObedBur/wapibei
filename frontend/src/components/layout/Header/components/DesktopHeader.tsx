@@ -281,7 +281,7 @@ export const DesktopHeader = ({
               }`}
             >
               <Menu className="w-4 h-4" strokeWidth={1.75} />
-              <span>Toutes les catégories</span>
+              <span>{t('products.sidebar.allCategories')}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${isCatOpen ? 'rotate-180' : ''}`}
                 strokeWidth={1.75}
@@ -332,7 +332,7 @@ export const DesktopHeader = ({
                     onClick={() => setIsCatOpen(false)}
                     className="flex items-center justify-between text-xs font-semibold text-[#E67E22] hover:underline"
                   >
-                    <span>Voir tout le catalogue</span>
+                    <span>{t('home.homeView.viewAllProducts')}</span>
                     <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                   </Link>
                 </div>

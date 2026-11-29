@@ -449,6 +449,15 @@ const SECTOR_SHOWCASES: SectorShowcase[] = [
   },
 ];
 
+const UNIQUE_SECTOR_SHOWCASES = SECTOR_SHOWCASES.filter((sector, index, sectors) => {
+  const normalizedTitle = sector.title.trim().toLocaleLowerCase("fr");
+  return sectors.findIndex(
+    (candidate) =>
+      candidate.categoryId === sector.categoryId ||
+      candidate.title.trim().toLocaleLowerCase("fr") === normalizedTitle,
+  ) === index;
+});
+
 export const SectorShowcasesSection: React.FC = () => {
   const { addItem } = useCart();
 
@@ -478,7 +487,7 @@ export const SectorShowcasesSection: React.FC = () => {
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-10">
-      {SECTOR_SHOWCASES.map((sector) => {
+      {UNIQUE_SECTOR_SHOWCASES.map((sector) => {
         const SectorIcon = sector.icon;
 
         return (
@@ -569,7 +578,7 @@ export const SectorShowcasesSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleAddToCart(sector, product)}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 bg-[#E67E22] hover:bg-[#d36e1b] text-white text-xs font-semibold transition-colors active:scale-[0.99]"
+                      className="w-full min-h-11 flex items-center justify-center gap-1.5 py-2 bg-[#E67E22] hover:bg-[#d36e1b] text-white text-xs font-semibold transition-colors active:scale-[0.99]"
                     >
                       <ShoppingBag className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       <span>Ajouter</span>

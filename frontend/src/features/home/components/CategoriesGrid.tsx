@@ -87,7 +87,7 @@ export const CategoriesGrid: React.FC<{ categories: Category[]; isLoading?: bool
   }
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2">
       {/* En-tête compact sur 1 ligne */}
       <div className="flex items-center justify-between gap-4 mb-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
@@ -124,7 +124,7 @@ export const CategoriesGrid: React.FC<{ categories: Category[]; isLoading?: bool
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-[#E67E22]/60 hover:text-[#E67E22] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-2 text-xs font-medium bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-200 hover:border-[#E67E22]/60 hover:text-[#E67E22] transition-colors"
           >
             <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>{isExpanded ? 'Réduire' : `Tout voir (${sortedCategories.length})`}</span>

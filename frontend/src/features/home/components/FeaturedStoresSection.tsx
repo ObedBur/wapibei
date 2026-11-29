@@ -10,7 +10,7 @@ export const FeaturedStoresSection: React.FC = () => {
     <section className="py-10 bg-white dark:bg-[#0f0f0f] border-t border-neutral-100 dark:border-white/5">
       <div className="container mx-auto max-w-6xl px-4">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6 flex flex-col items-start gap-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
           <div>
             <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
               Boutiques vérifiées de Goma
@@ -21,7 +21,7 @@ export const FeaturedStoresSection: React.FC = () => {
           </div>
           <Link
             href="/sellers"
-            className="flex items-center gap-1 text-xs font-medium text-[#E67E22] hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-[#E67E22] hover:underline"
           >
             Voir toutes les boutiques
             <ArrowRight size={13} />

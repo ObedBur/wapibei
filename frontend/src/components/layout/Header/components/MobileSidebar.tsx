@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { User as UserType } from '@/types/auth';
 import {
   X,
@@ -17,8 +17,11 @@ import {
   LogOut,
   User as UserIcon,
   ArrowRight,
-  ChevronRight,
   GripHorizontal,
+  Flame,
+  Sparkles,
+  Laptop,
+  Shirt,
   type LucideIcon,
 } from 'lucide-react';
 import { useT } from '@/i18n/useT';
@@ -27,6 +30,7 @@ interface NavLink {
   id: string;
   label: string;
   icon: string;
+  highlight?: boolean;
 }
 
 interface MobileSidebarProps {
@@ -44,6 +48,10 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   inventory_2: ShoppingBag,
   store: Store,
   compare_arrows: Scale,
+  local_fire_department: Flame,
+  fiber_new: Sparkles,
+  devices: Laptop,
+  checkroom: Shirt,
 };
 const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
   isOpen,
@@ -55,6 +63,7 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
   onLogout,
 }) => {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { t } = useT();
   const [mounted, setMounted] = useState(false);
 
@@ -64,7 +73,10 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
 
   if (!mounted) return null;
 
-  const isActive = (path: string) => pathname === path;
+  const currentQuery = searchParams.toString();
+  const currentUrl = currentQuery ? `${pathname}?${currentQuery}` : pathname;
+  const isActive = (path: string) =>
+    path.includes('?') ? currentUrl === path : pathname === path || pathname.startsWith(`${path}/`);
 
   const getInitials = (name: string) =>
     name?.split(' ').map((n) => n[0]).join('').toUpperCase().substring(0, 2) || 'U';
@@ -77,55 +89,53 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
 
   const sidebarContent = (
     <div
-      className={`fixed inset-0 z-[99999] transition-all duration-500 ${
+      className={`fixed inset-0 z-[99999] transition-[visibility] duration-200 ${
         isOpen ? 'visible' : 'invisible'
       }`}
     >
       {/* Backdrop */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+      <button
+        type="button"
+        aria-label={t('header.close')}
+        tabIndex={isOpen ? 0 : -1}
+        className={`absolute inset-0 w-full bg-black/35 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E67E22] ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{
-          background: 'rgba(15,23,42,0.4)',
-          backdropFilter: 'blur(4px)',
-        }}
         onClick={onClose}
       />
 
       {/* Drawer */}
       <div
-        className={`absolute right-0 top-0 bottom-0 w-[88vw] max-w-[400px] bg-[#F8FAFC] dark:bg-[#0f172a] shadow-[0_0_60px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) rounded-l-[2.5rem] ${
+        className={`absolute right-0 top-0 bottom-0 flex w-[88vw] max-w-[400px] flex-col overflow-hidden border-l border-neutral-200 bg-neutral-50 shadow-xl transition-transform duration-200 ease-out dark:border-white/10 dark:bg-neutral-950 ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="flex-1 overflow-y-auto scrollbar-hide flex flex-col">
           {/* Header section with Menu & Login */}
-          <div className="bg-white dark:bg-[#1e293b] pt-8 pb-6 px-6 sm:px-8 rounded-bl-[2.5rem] shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)] shrink-0">
+          <div className="shrink-0 border-b border-neutral-200 bg-white px-5 pb-5 pt-5 dark:border-white/10 dark:bg-neutral-900">
             {/* Title + Close */}
-            <div className="flex items-start justify-between mb-8">
+            <div className="mb-5 flex items-center justify-between">
               <div>
-                <span className="text-xl font-black text-[#0F172A] dark:text-white uppercase tracking-wider">
+                <span className="text-lg font-semibold text-neutral-950 dark:text-white">
                   {t('header.menu')}
                 </span>
-                <div className="h-1 w-8 bg-[#E67E22] rounded-full mt-1.5" />
               </div>
 
               <button
                 onClick={onClose}
-                aria-label={t('header.menu')}
-                className="size-10 flex items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-white/10 text-[#0F172A] dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/20 transition-all"
+                aria-label={t('header.close')}
+                className="flex size-10 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E67E22] dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
               >
-                <X size={20} strokeWidth={2.5} />
+                <X size={20} strokeWidth={1.8} />
               </button>
             </div>
 
             {/* Auth Card */}
             {isAuthLoading ? (
-              <div className="h-[84px] w-full rounded-3xl bg-gray-100 dark:bg-white/5 animate-pulse" />
+              <div className="h-[72px] w-full animate-pulse rounded-lg bg-neutral-100 dark:bg-white/5" />
             ) : isAuthenticated ? (
-              <div className="flex items-center gap-4 bg-[#0F172A] dark:bg-white/5 p-4 sm:p-5 rounded-3xl shadow-lg shadow-slate-900/10">
-                <div className="size-12 sm:size-14 rounded-2xl bg-[#E67E22] flex items-center justify-center text-white text-lg font-black shadow-inner overflow-hidden relative shrink-0">
+              <div className="flex items-center gap-3 border border-neutral-200 bg-neutral-50 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+                <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#E67E22] text-base font-semibold text-white">
                   {user?.avatarUrl ? (
                     <Image
                       src={user.avatarUrl}
@@ -139,10 +149,10 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-bold text-white truncate">
+                  <p className="truncate text-sm font-semibold text-neutral-950 dark:text-white">
                     {user?.fullName?.split(' ')[0]}
                   </p>
-                  <p className="text-xs text-white/60 mt-0.5 truncate">
+                  <p className="mt-1 truncate text-xs text-neutral-600 dark:text-neutral-400">
                     {isVendor ? t('header.vendor') : t('header.client')}
                   </p>
                 </div>
@@ -151,60 +161,60 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
               <Link
                 href="/login"
                 onClick={onClose}
-                className="flex items-center gap-4 bg-[#0F172A] dark:bg-white/5 p-4 sm:p-5 rounded-3xl shadow-lg shadow-slate-900/10 active:scale-[0.98] transition-transform group"
+                className="group flex min-h-16 items-center gap-3 border border-neutral-200 bg-white p-3 transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E67E22] dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
               >
-                <div className="size-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                  <UserIcon size={20} className="text-white" strokeWidth={2} />
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-200">
+                  <UserIcon size={19} strokeWidth={1.8} />
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-bold text-white">{t('header.login')}</p>
-                  <p className="text-[11px] text-white/60 mt-0.5 truncate">{t('header.loginDesc')}</p>
+                  <p className="text-sm font-semibold text-neutral-950 dark:text-white">{t('header.login')}</p>
+                  <p className="mt-1 truncate text-xs text-neutral-600 dark:text-neutral-400">{t('header.loginDesc')}</p>
                 </div>
 
-                <div className="size-8 rounded-full bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-[#E67E22] transition-colors">
-                  <ArrowRight size={16} className="text-white" strokeWidth={2} />
+                <div className="flex size-8 shrink-0 items-center justify-center text-neutral-500 transition-colors group-hover:text-[#9B4F0D] dark:text-neutral-400 dark:group-hover:text-orange-300">
+                  <ArrowRight size={16} strokeWidth={1.8} />
                 </div>
               </Link>
             )}
           </div>
 
           {/* Navigation Links */}
-          <div className="px-4 sm:px-6 py-6 flex-1 flex flex-col">
-            <div className="flex items-center gap-3 mb-5">
-              <LayoutGrid size={15} className="text-[#94A3B8]" strokeWidth={2.5} />
-              <span className="text-[11px] font-black text-[#64748B] dark:text-gray-400 uppercase tracking-widest shrink-0">
+          <div className="flex flex-1 flex-col px-4 py-5 sm:px-5">
+            <div className="mb-3 flex items-center gap-2">
+              <LayoutGrid size={16} className="text-neutral-500 dark:text-neutral-400" strokeWidth={1.8} />
+              <span className="shrink-0 text-xs font-medium text-neutral-600 dark:text-neutral-400">
                 {t('header.mainNavigation')}
               </span>
-              <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
             </div>
 
             <div className="flex flex-col gap-1">
               {navItems.map(({ id, label, Icon }) => {
                 const active = isActive(id);
+                const highlighted = !active && pathname === '/' && navLinks.find((item) => item.id === id)?.highlight;
 
                 return (
                   <Link
                     key={id}
                     href={id}
                     onClick={onClose}
-                    className={`flex items-center gap-4 py-3.5 px-3 rounded-2xl transition-colors duration-200 ${
-                      active
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E67E22] ${
+                      active || highlighted
                         ? 'bg-[#E67E22]/10 dark:bg-[#E67E22]/20'
                         : 'hover:bg-slate-100 dark:hover:bg-white/5'
                     }`}
                   >
                     
                       <Icon
-                        size={22}
-                        strokeWidth={active ? 2.5 : 2}
-                        className={active ? 'text-[#E67E22]' : 'text-slate-500 dark:text-slate-400'}
+                        size={18}
+                        strokeWidth={1.8}
+                        className={active || highlighted ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-500 dark:text-neutral-400'}
                       />
-                    <span className={`min-w-0 flex-1 text-[16px] font-semibold ${active ? 'text-[#E67E22] dark:text-[#E67E22]' : 'text-slate-700 dark:text-slate-200'}`}>
+                    <span className={`min-w-0 flex-1 text-sm font-medium ${active || highlighted ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-800 dark:text-neutral-200'}`}>
                       {label}
                     </span>
 
-                    {active && <div className="size-1.5 rounded-full bg-[#E67E22]" />}
                   </Link>
                 );
               })}
@@ -212,10 +222,10 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
 
             {/* Authenticated extras */}
             {isAuthenticated && (
-              <div className="mt-8 pt-1">
-                <div className="flex items-center gap-3 mb-5">
-                  <GripHorizontal size={15} className="text-[#94A3B8]" strokeWidth={2.5} />
-                  <span className="text-[11px] font-black text-[#64748B] dark:text-gray-400 uppercase tracking-widest shrink-0">
+              <div className="mt-6 border-t border-neutral-200 pt-5 dark:border-white/10">
+                <div className="mb-3 flex items-center gap-2">
+                  <GripHorizontal size={16} className="text-neutral-500 dark:text-neutral-400" strokeWidth={1.8} />
+                  <span className="shrink-0 text-xs font-medium text-neutral-600 dark:text-neutral-400">
                     {isVendor ? t('header.vendorSpace') : t('header.clientSpace')}
                   </span>
                   <div className="flex-1 h-px bg-gray-200 dark:bg-white/10" />
@@ -226,14 +236,14 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
                     <Link
                       href="/dashboard"
                       onClick={onClose}
-                      className={`flex items-center gap-4 py-3.5 px-3 rounded-2xl transition-colors duration-200 ${
+                      className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E67E22] ${
                         isActive('/dashboard')
                           ? 'bg-[#E67E22]/10 dark:bg-[#E67E22]/20'
                           : 'hover:bg-slate-100 dark:hover:bg-white/5'
                       }`}
                     >
-                      <LayoutGrid size={22} strokeWidth={isActive('/dashboard') ? 2.5 : 2} className={isActive('/dashboard') ? 'text-[#E67E22]' : 'text-slate-500 dark:text-slate-400'} />
-                      <span className={`flex-1 text-[15px] font-bold ${isActive('/dashboard') ? 'text-white' : 'text-[#0F172A] dark:text-white'}`}>
+                      <LayoutGrid size={18} strokeWidth={1.8} className={isActive('/dashboard') ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-500 dark:text-neutral-400'} />
+                      <span className={`flex-1 text-sm font-medium ${isActive('/dashboard') ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-800 dark:text-neutral-200'}`}>
                         {t('header.dashboard')}
                       </span>
                       {isActive('/dashboard') && <div className="size-1.5 rounded-full bg-[#E67E22]" />}
@@ -243,14 +253,14 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
 <Link
                     href="/settings"
                     onClick={onClose}
-                    className={`flex items-center gap-4 py-3.5 px-3 rounded-2xl transition-colors duration-200 ${
+                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E67E22] ${
                       isActive('/settings')
                         ? 'bg-[#E67E22]/10 dark:bg-[#E67E22]/20'
                         : 'hover:bg-slate-100 dark:hover:bg-white/5'
                     }`}
                   >
-                    <Settings size={22} strokeWidth={isActive('/settings') ? 2.5 : 2} className={isActive('/settings') ? 'text-[#E67E22]' : 'text-slate-500 dark:text-slate-400'} />
-                    <span className={`flex-1 text-[15px] font-bold ${isActive('/settings') ? 'text-white' : 'text-[#0F172A] dark:text-white'}`}>
+                    <Settings size={18} strokeWidth={1.8} className={isActive('/settings') ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-500 dark:text-neutral-400'} />
+                    <span className={`flex-1 text-sm font-medium ${isActive('/settings') ? 'text-[#9B4F0D] dark:text-orange-300' : 'text-neutral-800 dark:text-neutral-200'}`}>
                       {t('header.myAccount')}
                     </span>
                     {isActive('/settings') && <div className="size-1.5 rounded-full bg-[#E67E22]" />}
@@ -261,10 +271,10 @@ const MobileSidebarContent: React.FC<MobileSidebarProps> = ({
                       onLogout();
                       onClose();
                     }}
-                    className="flex items-center gap-4 py-3.5 px-3 rounded-2xl transition-colors duration-200 hover:bg-red-50 dark:hover:bg-red-500/10 mt-1"
+                    className="mt-1 flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:text-red-300 dark:hover:bg-red-500/10"
                   >
-                    <LogOut size={22} strokeWidth={2} className="text-red-500" />
-                    <span className="flex-1 text-[16px] font-semibold text-red-500 text-left">
+                    <LogOut size={18} strokeWidth={1.8} />
+                    <span className="flex-1">
                       {t('header.logout')}
                     </span>
                   </button>

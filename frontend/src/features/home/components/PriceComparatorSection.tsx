@@ -42,9 +42,9 @@ const COMPARED_PRODUCTS: ComparedProduct[] = [
     name: "Tecno Spark 20 Pro (256Go / 8Go RAM, 108MP)",
     category: "Électronique",
     categoryId: "1",
-    specs: "Neuf scellé • Écran 120Hz • 5000mAh 33W • Garantie 12 mois",
+    specs: "Neuf scellé • Écran 120Hz • Batterie 5000mAh 33W • Garantie 12 mois",
     imageUrl:
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     offers: [
       {
         sellerId: "kivu-tech",
@@ -58,16 +58,25 @@ const COMPARED_PRODUCTS: ComparedProduct[] = [
       {
         sellerId: "1",
         sellerName: "Goma Mobile Hub",
-        neighborhood: "Centre-Ville, Galerie Okapi",
+        neighborhood: "Galerie Okapi, Centre-Ville",
         verified: true,
-        priceUsd: 136,
-        deliveryInfo: "Motard 2 $ • M-Pesa / Cash",
+        priceUsd: 132,
+        deliveryInfo: "Motard 2 $ • M-Pesa",
         stockLabel: "7 en stock",
+      },
+      {
+        sellerId: "2",
+        sellerName: "Virunga Phone Shop",
+        neighborhood: "Rond-Point Virunga",
+        verified: true,
+        priceUsd: 138,
+        deliveryInfo: "Retrait comptoir • Motard 2 $",
+        stockLabel: "5 en stock",
       },
       {
         sellerId: "4",
         sellerName: "Congo Connect Store",
-        neighborhood: "Katindo, Bd Kanyamuhanga",
+        neighborhood: "Bd Kanyamuhanga, Katindo",
         verified: false,
         priceUsd: 145,
         deliveryInfo: "Livraison sous 2h (3 $)",
@@ -318,7 +327,7 @@ export const PriceComparatorSection: React.FC = () => {
                 key={`${activeProduct.id}-${offer.sellerId}-${index}`}
                 className={`bg-white dark:bg-[#141414] border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                   isCheapest
-                    ? "border-[#2D5A27] border-l-4"
+                    ? "border-[#2D5A27]"
                     : "border-black/10 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/25"
                 }`}
               >
@@ -381,7 +390,7 @@ export const PriceComparatorSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleAddOffer(offer)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#E67E22] hover:bg-[#d36e1b] text-white text-xs font-semibold transition-colors active:scale-[0.99] whitespace-nowrap"
+                      className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 bg-[#E67E22] hover:bg-[#d36e1b] text-white text-xs font-semibold transition-colors active:scale-[0.99] whitespace-nowrap"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.75} />
                       <span>Ajouter</span>
@@ -389,7 +398,7 @@ export const PriceComparatorSection: React.FC = () => {
 
                     <Link
                       href={`/sellers/${offer.sellerId}`}
-                      className="px-3 py-2 border border-black/15 dark:border-white/15 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 transition-colors whitespace-nowrap"
+                      className="inline-flex min-h-11 items-center px-3 py-2 border border-black/15 dark:border-white/15 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 transition-colors whitespace-nowrap"
                     >
                       Boutique
                     </Link>
