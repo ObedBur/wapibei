@@ -5,13 +5,13 @@
 new-op/
 ├── backend/          # API NestJS (Prisma)
 ├── frontend/         # Web App Next.js
-├── pnpm-workspace.yaml
+├── bun.lock
 └── package.json
 ```
 
 ## Prérequis
 - Node.js (recommandé : Node 20+)
-- pnpm (le projet est configuré pour `pnpm@10.30.3`, voir `packageManager` dans `package.json`)
+- Bun 1.4.4 (gestionnaire de paquets du monorepo)
 - Docker (optionnel, recommandé pour lancer PostgreSQL en local)
 
 ## Configuration (.env)
@@ -52,56 +52,55 @@ docker compose up -d
 ### Prisma (migrations + seed)
 Après avoir défini `DATABASE_URL` :
 ```bash
-pnpm --filter backend prisma:generate
-pnpm --filter backend prisma:migrate:dev
-pnpm --filter backend prisma:seed
+bun run --filter backend prisma:generate
+bun run --filter backend prisma:migrate:dev
+bun run --filter backend prisma:seed
 ```
 
 ## Quick Start
 
 ### Install dependencies
 ```bash
-pnpm install
+bun install
 ```
 
 ### Development
 
 Run all services in parallel:
 ```bash
-pnpm dev
+bun dev
 ```
 
 Or run individually:
 ```bash
-pnpm backend:dev    # Start NestJS server
-pnpm frontend:dev   # Start Next.js dev server
+bun run --filter backend dev    # Start NestJS server
+bun run --filter frontend dev   # Start Next.js dev server
 ```
 
 ### Build
 
 Build all packages:
 ```bash
-pnpm build
+bun run build
 ```
 
 Or specific packages:
 ```bash
-pnpm backend:build    # Build NestJS
-pnpm frontend:build   # Build Next.js
+bun run --filter backend build    # Build NestJS
+bun run --filter frontend build   # Build Next.js
 ```
 
 ### Testing
 
 ```bash
-pnpm test           # Run all tests
-pnpm test:e2e       # Run e2e tests
+bun run --filter backend test
+bun run --filter frontend test
 ```
 
 ### Linting & Formatting
 
 ```bash
-pnpm lint           # Lint all packages
-pnpm format         # Format all packages
+bun run lint
 ```
 
 ### URLs locales (par défaut)
@@ -109,21 +108,20 @@ pnpm format         # Format all packages
 - Backend : http://localhost:4000/api
 
 ## Dépannage
-- `ERR_PNPM_JSON_PARSE` : supprimer `node_modules`, exécuter `pnpm store prune`, puis `pnpm install --force`
+- En cas d’installation incohérente : supprimer `node_modules`, puis relancer `bun install`
 - Backend ne démarre pas et affiche “DATABASE_URL est absente” : vérifier `backend/.env` et la valeur `DATABASE_URL`
 
 ## Scripts Documentation
 
 | Script | Description |
 |--------|-------------|
-| `pnpm dev` | Run all services in development mode |
-| `pnpm build` | Build all packages |
-| `pnpm start` | Start all services |
-| `pnpm test` | Run tests across workspace |
-| `pnpm lint` | Lint all packages |
-| `pnpm format` | Format code in all packages |
-| `pnpm backend:dev` | Start only backend development server |
-| `pnpm frontend:dev` | Start only frontend development server |
+| `bun dev` | Run all services in development mode |
+| `bun run build` | Build all packages |
+| `bun run --filter backend test` | Run backend tests |
+| `bun run --filter frontend test` | Run frontend tests |
+| `bun run lint` | Lint all packages |
+| `bun run --filter backend dev` | Start only backend development server |
+| `bun run --filter frontend dev` | Start only frontend development server |
 
 ## Key Directories
 
@@ -136,4 +134,4 @@ pnpm format         # Format all packages
 
 - **Backend**: NestJS, Prisma, PostgreSQL
 - **Frontend**: Next.js, React, TypeScript, Tailwind CSS
-- **Package Manager**: pnpm
+- **Package Manager**: Bun

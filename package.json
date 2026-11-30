@@ -13,21 +13,6 @@
   "devDependencies": {
     "turbo": "latest"
   },
-  "pnpm": {
-    "overrides": {
-      "@nestjs/core": "10.4.22"
-    },
-    "onlyBuiltDependencies": [
-      "@nestjs/core",
-      "@prisma/engines",
-      "bcrypt",
-      "core-js",
-      "esbuild",
-      "prisma",
-      "sharp",
-      "unrs-resolver"
-    ]
-  },
   "dependencies": {
     "reflect-metadata": "^0.2.2"
   },
