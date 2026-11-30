@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useLoading } from '@/context/LoadingContext';
 import { getVendorStats } from '@/features/vendors/services/orders.service';
 import {
     TrendingUp, Users, DollarSign, Package,
@@ -16,13 +15,9 @@ export default function AnalyticsPage() {
     const [stats, setStats] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    const { setAppReady } = useLoading();
     const { t } = useT();
 
     useEffect(() => {
-        // Dire au Splash Screen de disparaître !
-        setAppReady(true);
-
         const fetchStats = async () => {
             try {
                 const response = await getVendorStats();
@@ -36,7 +31,7 @@ export default function AnalyticsPage() {
             }
         };
         fetchStats();
-    }, [setAppReady]);
+    }, []);
 
     if (isLoading) {
         return (

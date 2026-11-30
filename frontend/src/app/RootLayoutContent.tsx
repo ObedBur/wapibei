@@ -7,22 +7,12 @@ import { Footer } from "@/components/layout/Footer";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
 import { VendorSidebar } from "@/components/layout/VendorSidebar";
 import { useAuth } from "@/context/AuthContext";
-import { useLoading } from "@/context/LoadingContext";
 
 export default function RootLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, isLoading: authLoading } = useAuth();
-  const { setAppReady } = useLoading();
+  const { user } = useAuth();
   const isAdminPage = pathname?.startsWith('/admin');
   const isDashboardPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/settings');
-
-  // The home route owns its first-paint handoff so its splash stays visible
-  // until HomeClient has mounted. Other routes still unlock after auth bootstraps.
-  useEffect(() => {
-    if (!authLoading && pathname !== '/') {
-      setAppReady(true);
-    }
-  }, [authLoading, pathname, setAppReady]);
 
   // Reset scroll to top on route change
   useEffect(() => {

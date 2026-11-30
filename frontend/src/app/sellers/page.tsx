@@ -4,9 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { getActiveSellers, Seller } from '@/features/home/services/seller.service';
+import { getActiveSellers, getMockActiveSellers, Seller } from '@/features/home/services/seller.service';
 import { FeaturedStoreCard } from '@/features/home/components/FeaturedStoreCard';
-import { FeaturedStoreSkeleton } from '@/features/home/components/FeaturedStoreSkeleton';
 import useT from '@/i18n/useT';
 
 const SELLERS_PER_PAGE = 10;
@@ -14,23 +13,26 @@ const SELLERS_PER_PAGE = 10;
 export default function SellersPage() {
     const { t } = useT();
     const searchParams = useSearchParams();
-    const [sellers, setSellers] = useState<Seller[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [sellers, setSellers] = useState<Seller[]>(() => getMockActiveSellers());
     const [currentPage, setCurrentPage] = useState(1);
     const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
 
     useEffect(() => {
+        let mounted = true;
         const fetchSellers = async () => {
             try {
                 const data = await getActiveSellers();
-                setSellers(data);
+                if (mounted && data.length > 0) {
+                    setSellers(data);
+                }
             } catch (error) {
                 console.error('Error fetching sellers:', error);
-            } finally {
-                setIsLoading(false);
             }
         };
         fetchSellers();
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     useEffect(() => {
@@ -93,14 +95,7 @@ export default function SellersPage() {
         </div>
 
         {/* Grid */}
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <FeaturedStoreSkeleton key={idx} />
-            ))}
-          </div>
-        ) : (
-          <>
+        <>
             {filteredSellers.length === 0 ? (
               <div className="py-16 text-center bg-white dark:bg-[#111827] rounded-xl border border-neutral-100 dark:border-white/5">
                 <div className="mx-auto w-11 h-11 bg-neutral-50 dark:bg-white/5 rounded-xl flex items-center justify-center mb-4">
@@ -171,7 +166,6 @@ export default function SellersPage() {
               </p>
             )}
           </>
-        )}
 
       </section>
     </main>

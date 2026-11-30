@@ -85,16 +85,7 @@ const MOCK_SELLER_DETAILS: Record<string, any> = {
   },
 };
 
-export async function getActiveSellers(): Promise<HomeSeller[]> {
-  try {
-    const response = await api.get<{ success: boolean; data: HomeSeller[] }>('/sellers');
-    if (Array.isArray(response.data?.data) && response.data.data.length > 0) {
-      return response.data.data;
-    }
-  } catch (error) {
-    console.warn('Fallback vers les boutiques mock locales:', error);
-  }
-
+export function getMockActiveSellers(): HomeSeller[] {
   return FEATURED_STORES.map((store) => ({
     id: String(store.id),
     boutiqueName: store.name,
@@ -108,6 +99,28 @@ export async function getActiveSellers(): Promise<HomeSeller[]> {
   }));
 }
 
+export function getMockSellerById(id: string): any {
+  return (
+    MOCK_SELLER_DETAILS[id] || {
+      ...MOCK_SELLER_DETAILS['kivu-tech'],
+      id,
+    }
+  );
+}
+
+export async function getActiveSellers(): Promise<HomeSeller[]> {
+  try {
+    const response = await api.get<{ success: boolean; data: HomeSeller[] }>('/sellers');
+    if (Array.isArray(response.data?.data) && response.data.data.length > 0) {
+      return response.data.data;
+    }
+  } catch (error) {
+    console.warn('Fallback vers les boutiques mock locales:', error);
+  }
+
+  return getMockActiveSellers();
+}
+
 export async function getSellerById(id: string): Promise<any> {
   try {
     const response = await api.get(`/sellers/${id}`);
@@ -118,10 +131,7 @@ export async function getSellerById(id: string): Promise<any> {
     console.warn(`Fallback mock pour le vendeur ${id}:`, error);
   }
 
-  return MOCK_SELLER_DETAILS[id] || {
-    ...MOCK_SELLER_DETAILS['kivu-tech'],
-    id,
-  };
+  return getMockSellerById(id);
 }
 
 export async function toggleFollowVendor(id: string): Promise<{ followed: boolean } | null> {

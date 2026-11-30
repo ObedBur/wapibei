@@ -4,7 +4,7 @@ import React, { useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { User } from '@/types/auth';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CircleUserRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useT } from '@/i18n/useT';
 
 interface ProfileDropdownProps {
@@ -33,8 +33,17 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
         setIsProfileOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsProfileOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [setIsProfileOpen]);
 
   const getInitials = (name: string) => {
@@ -44,14 +53,12 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
   // Build dynamic navigation based on user role
   const getNavItems = () => {
     if (user?.role === 'VENDOR') {
-      // Links specific to Sellers
       return [
         { label: t('header.dashboard'), href: '/dashboard' },
         { label: t('header.myAccount'), href: '/settings' }
       ];
     } 
     
-    // Links specific to Customers (and Admin)
     return [
       { label: t('header.myAccount'), href: '/settings' },
       { label: t('header.myOrders'), href: '/settings?tab=orders' },
@@ -63,21 +70,20 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
 
   return (
     <div className="relative" ref={profileMenuRef}>
-      {isAuthLoading ? (
-        <div
-          className="size-10 rounded-full bg-gray-200 dark:bg-white/10 animate-pulse"
-          aria-label={t('header.loadingProfile')}
-        />
-      ) : isAuthenticated ? (
+      {isAuthenticated ? (
         <button 
+          type="button"
           onClick={() => setIsProfileOpen(!isProfileOpen)}
-          className="group p-0.5 flex items-center gap-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 transition-all duration-300"
+          className="flex items-center gap-2 p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+          aria-label={t('header.myAccount')}
+          aria-expanded={isProfileOpen}
+          aria-haspopup="menu"
         >
-          <div className="size-9 rounded-full bg-[#5E5CE6] flex items-center justify-center text-white text-[11px] font-black shadow-sm group-hover:shadow-md transition-all duration-300 overflow-hidden relative select-none">
+          <div className="w-8 h-8 rounded-full bg-[#E67E22] flex items-center justify-center text-white text-xs font-bold overflow-hidden relative select-none">
             {user?.avatarUrl ? (
               <Image
                 src={user.avatarUrl}
-                alt={user.fullName}
+                alt={user.fullName || 'User'}
                 fill
                 className="object-cover"
               />
@@ -85,34 +91,40 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               getInitials(user?.fullName || '')
             )}
           </div>
-          <div className="hidden sm:flex flex-col items-start pr-1">
-            <span className="text-[10px] font-black text-slate-800 dark:text-white uppercase tracking-wider leading-tight">
-              {user?.fullName?.split(' ')[0] || 'OBED'}
+          <div className="hidden sm:flex flex-col items-start pr-1 text-left">
+            <span className="text-xs font-semibold text-neutral-900 dark:text-white leading-tight">
+              {user?.fullName?.split(' ')[0] || t('header.myAccount')}
             </span>
-            <span className="text-[9px] text-gray-400 font-bold uppercase tracking-tight mt-0.5">
+            <span className="text-[10px] text-neutral-400 font-medium">
               {user?.role === 'VENDOR' ? t('header.vendorBadge') : t('header.clientBadge')}
             </span>
           </div>
-          <ChevronDown size={14} className={`text-gray-400 transition-transform duration-300 ${isProfileOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`} />
         </button>
       ) : (
         <Link 
           href="/login"
-            className="size-10 flex items-center justify-center text-slate-900 dark:text-gray-400 hover:text-[#4f46e5] hover:bg-blue-50 dark:hover:bg-white/5 rounded-full transition-all duration-300"
-            title={t('header.login')}
+          className="flex items-center justify-center w-10 h-10 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+          title={t('header.login')}
+          aria-label={t('header.login')}
         >
-            <span className="material-symbols-outlined text-[24px]">account_circle</span>
+          <CircleUserRound className="w-6 h-6" strokeWidth={1.75} />
         </Link>
       )}
 
       {isAuthenticated && isProfileOpen && (
-        <div className="absolute right-0 mt-3 w-64 bg-white/95 dark:bg-[#111]/95 backdrop-blur-xl rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 dark:border-white/5 overflow-hidden z-[200] animate-in fade-in zoom-in-95 duration-200 origin-top-right">
-          {/* Body */}
-          <div className="p-2.5">
-            <div className="mb-1 px-2.5">
-              <span className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] py-2 block">
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+8px)] w-60 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-black/10 dark:border-white/10 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
+        >
+          <div className="p-2">
+            <div className="px-3 py-1.5 border-b border-black/5 dark:border-white/5 mb-1">
+              <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider block">
                 {user?.role === 'VENDOR' ? t('header.menuVendor') : t('header.menuPersonal')}
               </span>
+              <p className="text-xs font-medium text-neutral-900 dark:text-white truncate">
+                {user?.fullName || user?.email}
+              </p>
             </div>
 
             <div className="space-y-0.5">
@@ -120,8 +132,9 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                 <Link
                   key={item.href}
                   href={item.href}
+                  role="menuitem"
                   onClick={() => setIsProfileOpen(false)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-bold text-gray-600 dark:text-gray-300 hover:bg-[#4f46e5]/5 dark:hover:bg-white/5 hover:text-[#4f46e5] transition-all group"
+                  className="w-full flex items-center px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#E67E22]/10 hover:text-[#E67E22] transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -130,29 +143,31 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               {user?.role === 'ADMIN' && (
                 <Link
                   href="/admin"
+                  role="menuitem"
                   onClick={() => setIsProfileOpen(false)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-bold text-gray-600 dark:text-gray-300 hover:bg-[#2D5A27]/5 dark:hover:bg-white/5 hover:text-[#2D5A27] transition-all group"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#2D5A27]/10 hover:text-[#2D5A27] transition-colors"
                 >
-                  <span className="material-symbols-outlined text-[20px] text-gray-400 group-hover:text-[#2D5A27] transition-colors">admin_panel_settings</span>
+                  <ShieldCheck className="w-4 h-4 text-neutral-400" strokeWidth={1.75} />
                   {t('header.admin')}
                 </Link>
               )}
             </div>
 
-            <div className="h-px bg-gray-100 dark:bg-white/5 my-2 mx-2"></div>
+            <div className="h-px bg-black/5 dark:border-white/5 my-1"></div>
 
             <button
+              type="button"
+              role="menuitem"
               onClick={onLogout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all group"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
             >
-              <span className="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">logout</span>
+              <LogOut className="w-4 h-4" strokeWidth={1.75} />
               {t('header.logout')}
             </button>
           </div>
 
-          {/* Footer/Badge */}
-          <div className="p-3 bg-gray-50/50 dark:bg-white/5 text-center">
-            <p className="text-[9px] font-black text-[#2D5A27] uppercase tracking-widest">{t('header.exclusive')}</p>
+          <div className="p-2 bg-neutral-50 dark:bg-white/5 border-t border-black/5 dark:border-white/5 text-center">
+            <p className="text-[10px] font-semibold text-[#2D5A27] tracking-wider uppercase">{t('header.exclusive')}</p>
           </div>
         </div>
       )}

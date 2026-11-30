@@ -29,6 +29,7 @@ const productInclude = {
  */
 const productIncludeHome = {
   id: true,
+  categoryId: true,
   name: true,
   nameFr: true,
   nameEn: true,
@@ -42,6 +43,7 @@ const productIncludeHome = {
   isOnSale: true,
   originalPrice: true,
   totalSales: true,
+  stockQuantity: true,
   unit: true,
   createdAt: true,
   category: {
@@ -56,6 +58,7 @@ const productIncludeHome = {
       boutiqueName: true,
       city: true,
       avatarUrl: true,
+      isVerified: true,
     },
   },
 };
@@ -337,6 +340,21 @@ export class ProductsService {
         })
         .then((items) => localizeList(items, resolved).map(sanitizeProductImages));
     });
+  }
+
+  /** Produits publics récents utilisés par les rayons de la page d'accueil. */
+  async getHomeProducts(limit = 60, lang?: string) {
+    const resolved = resolveLang(lang);
+    return this.cache.getOrSet(`products:home:${limit}:${resolved}`, HOME_PRODUCTS_TTL_MS, () =>
+      this.prisma.product
+        .findMany({
+          where: { isPublic: true } as any,
+          orderBy: { createdAt: 'desc' },
+          take: limit,
+          select: productIncludeHome,
+        })
+        .then((items) => localizeList(items, resolved).map(sanitizeProductImages)),
+    );
   }
 
   /**

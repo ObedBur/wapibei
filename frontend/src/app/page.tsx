@@ -1,58 +1,40 @@
-import { Suspense } from "react";
-import { getHomeSections } from "@/features/home/services/home.service";
+import { cookies } from "next/headers";
 import { HomeClient } from "./home-client";
-import { ProductCardSkeleton } from "@/features/products/components/ProductCardSkeleton";
-import { Hero } from "@/features/home/components/Hero";
-import { TrustBar } from "@/features/home/components/TrustBar";
-import { CategoriesGrid } from "@/features/home/components/CategoriesGrid";
+import { resolveLanguage } from "@/i18n/translations";
 
-function HomeLoadingFallback() {
-  return (
-    <main aria-busy="true" aria-label="Chargement de l'accueil" className="flex min-h-screen flex-1 flex-col bg-white dark:bg-black">
-      <Hero slides={[]} />
-      <TrustBar />
-      <CategoriesGrid categories={[]} isLoading />
+const EMPTY_HOME_SECTIONS = {
+  categories: [],
+  sellers: [],
+  products: [],
+  deals: [],
+  newArrivals: [],
+  bestSellers: [],
+};
 
-      <section aria-label="Chargement des produits" className="py-10">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mb-6 flex gap-2 overflow-hidden">
-            {[0, 1, 2].map((item) => (
-              <div key={item} aria-hidden="true" className="h-10 w-32 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-white/10" />
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 md:gap-5 lg:grid-cols-5">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <ProductCardSkeleton key={index} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
+export default async function Home() {
+  const cookieStore = await cookies();
+  const lang = resolveLanguage(
+    cookieStore.get("lang")?.value ?? cookieStore.get("language")?.value,
   );
-}
+  const apiUrl = (
+    process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:4000/api"
+  ).replace(/\/+$/, "");
 
-async function HomeContent() {
-  const sections = await getHomeSections(12);
+  let initialSections = EMPTY_HOME_SECTIONS;
+  try {
+    const response = await fetch(
+      `${apiUrl}/home/sections?lang=${encodeURIComponent(lang)}`,
+      { cache: "no-store" },
+    );
+    if (response.ok) {
+      const payload = await response.json();
+      if (payload?.success && payload.data) {
+        initialSections = { ...EMPTY_HOME_SECTIONS, ...payload.data };
+      }
+    }
+  } catch (error) {
+    console.error("Impossible de charger les données de la page d'accueil :", error);
+  }
 
-  return (
-    <HomeClient
-      initialSections={{
-        categories: sections.categories || [],
-        sellers: sections.sellers || [],
-        heroSlides: sections.content.heroSlides || [],
-        howItWorksSteps: sections.content.howItWorksSteps || [],
-        deals: sections.deals || [],
-        newArrivals: sections.newArrivals || [],
-        bestSellers: sections.bestSellers || [],
-      }}
-    />
-  );
-}
-
-export default function Home() {
-  return (
-    <Suspense fallback={<HomeLoadingFallback />}>
-      <HomeContent />
-    </Suspense>
-  );
+  return <HomeClient initialSections={initialSections} />;
 }

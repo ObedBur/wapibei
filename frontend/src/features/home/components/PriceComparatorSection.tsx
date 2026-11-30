@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { useCart } from "@/features/cart/context/CartContext";
 
 interface VendorOffer {
+  productId: string;
   sellerId: string;
   sellerName: string;
   neighborhood: string;
@@ -22,6 +23,9 @@ interface VendorOffer {
   priceUsd: number;
   deliveryInfo: string;
   stockLabel: string;
+  imageUrl: string;
+  categoryId: string;
+  city: string;
 }
 
 interface ComparedProduct {
@@ -35,152 +39,80 @@ interface ComparedProduct {
   offers: VendorOffer[];
 }
 
-const COMPARED_PRODUCTS: ComparedProduct[] = [
-  {
-    id: "cmp-tecno-spark-20-pro",
-    shortLabel: "Tecno Spark 20 Pro",
-    name: "Tecno Spark 20 Pro (256Go / 8Go RAM, 108MP)",
-    category: "Électronique",
-    categoryId: "1",
-    specs: "Neuf scellé • Écran 120Hz • Batterie 5000mAh 33W • Garantie 12 mois",
-    imageUrl:
-      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
-    offers: [
-      {
-        sellerId: "kivu-tech",
-        sellerName: "Kivu Tech",
-        neighborhood: "Av. Commerciale, Birere",
-        verified: true,
-        priceUsd: 125,
-        deliveryInfo: "Retrait 30 min • Motard 2 $",
-        stockLabel: "4 en stock",
-      },
-      {
-        sellerId: "1",
-        sellerName: "Goma Mobile Hub",
-        neighborhood: "Galerie Okapi, Centre-Ville",
-        verified: true,
-        priceUsd: 132,
-        deliveryInfo: "Motard 2 $ • M-Pesa",
-        stockLabel: "7 en stock",
-      },
-      {
-        sellerId: "2",
-        sellerName: "Virunga Phone Shop",
-        neighborhood: "Rond-Point Virunga",
-        verified: true,
-        priceUsd: 138,
-        deliveryInfo: "Retrait comptoir • Motard 2 $",
-        stockLabel: "5 en stock",
-      },
-      {
-        sellerId: "4",
-        sellerName: "Congo Connect Store",
-        neighborhood: "Bd Kanyamuhanga, Katindo",
-        verified: false,
-        priceUsd: 145,
-        deliveryInfo: "Livraison sous 2h (3 $)",
-        stockLabel: "2 en stock",
-      },
-    ],
-  },
-  {
-    id: "cmp-kit-solaire-350w",
-    shortLabel: "Kit Solaire 350W",
-    name: "Kit Panneau Solaire Monocristallin 350W + Régulateur MPPT",
-    category: "Énergie",
-    categoryId: "2",
-    specs: "Cellules Grade A • Anti-délestage • Installation possible à Goma",
-    imageUrl:
-      "https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=600&q=80",
-    offers: [
-      {
-        sellerId: "kivu-tech",
-        sellerName: "Kivu Tech",
-        neighborhood: "Galerie Horizon, Birere",
-        verified: true,
-        priceUsd: 110,
-        deliveryInfo: "Retrait gratuit • Devis pose",
-        stockLabel: "8 en stock",
-      },
-      {
-        sellerId: "2",
-        sellerName: "Quincaillerie Alpha",
-        neighborhood: "Avenue Bunia, Birere",
-        verified: true,
-        priceUsd: 124,
-        deliveryInfo: "Livraison Goma 3 $",
-        stockLabel: "5 en stock",
-      },
-      {
-        sellerId: "1",
-        sellerName: "Énergie Nord-Kivu",
-        neighborhood: "Himbi, Av. du Lac",
-        verified: true,
-        priceUsd: 135,
-        deliveryInfo: "Pose incluse sous 24h",
-        stockLabel: "3 en stock",
-      },
-    ],
-  },
-  {
-    id: "cmp-riz-basmati-25kg",
-    shortLabel: "Riz Basmati 25kg",
-    name: "Sac de Riz Long Grain Basmati Importé — 25 kg",
-    category: "Alimentation",
-    categoryId: "3",
-    specs: "Sac scellé 25 kg • Qualité supérieure • Vente détail et demi-gros",
-    imageUrl:
-      "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
-    offers: [
-      {
-        sellerId: "3",
-        sellerName: "Ets Maman Sifa",
-        neighborhood: "Marché Virunga, Stand B-14",
-        verified: true,
-        priceUsd: 34,
-        deliveryInfo: "Retrait stand • Motard 2 $",
-        stockLabel: "25 sacs",
-      },
-      {
-        sellerId: "2",
-        sellerName: "Dépôt Kivu Frais",
-        neighborhood: "Majengo, Av. Munigi",
-        verified: true,
-        priceUsd: 37,
-        deliveryInfo: "Livraison sous 90 min (2 $)",
-        stockLabel: "14 sacs",
-      },
-      {
-        sellerId: "4",
-        sellerName: "Supermarché Centre",
-        neighborhood: "Centre-Ville, Rond-Point Signers",
-        verified: false,
-        priceUsd: 41,
-        deliveryInfo: "Retrait caisse • M-Pesa",
-        stockLabel: "9 sacs",
-      },
-    ],
-  },
-];
+type DatabaseProduct = {
+  id: string;
+  name: string;
+  price: number;
+  image?: string | null;
+  categoryId: number;
+  category?: { name: string };
+  city?: string | null;
+  market?: string | null;
+  availability?: string;
+  stockQuantity?: number;
+  user?: { id: string; boutiqueName?: string | null; isVerified?: boolean };
+};
+
+const createComparedProducts = (products: DatabaseProduct[]): ComparedProduct[] => {
+  const groups = new Map<string, DatabaseProduct[]>();
+  for (const product of products) {
+    const key = product.name.trim().toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    groups.set(key, [...(groups.get(key) ?? []), product]);
+  }
+
+  return [...groups.entries()].flatMap(([key, items]) => {
+    const offersBySeller = new Map<string, DatabaseProduct>();
+    for (const item of [...items].sort((a, b) => a.price - b.price)) {
+      const sellerId = item.user?.id;
+      if (sellerId && !offersBySeller.has(sellerId)) offersBySeller.set(sellerId, item);
+    }
+    const offers = [...offersBySeller.values()];
+    if (offers.length < 2) return [];
+
+    const reference = offers[0];
+    return [{
+      id: key,
+      shortLabel: reference.name.length > 28 ? `${reference.name.slice(0, 25)}…` : reference.name,
+      name: reference.name,
+      category: reference.category?.name ?? "Produits",
+      categoryId: String(reference.categoryId),
+      specs: `Prix observés dans ${offers.length} boutiques`,
+      imageUrl: reference.image || "/shopping-cart.png",
+      offers: offers.map((offer) => ({
+        productId: offer.id,
+        sellerId: offer.user!.id,
+        sellerName: offer.user!.boutiqueName || "Boutique",
+        neighborhood: offer.market || offer.city || "Localisation non précisée",
+        verified: Boolean(offer.user?.isVerified),
+        priceUsd: offer.price,
+        deliveryInfo: "Voir les détails auprès de la boutique",
+        stockLabel: offer.stockQuantity != null ? `${offer.stockQuantity} en stock` : offer.availability ?? "Disponibilité à confirmer",
+        imageUrl: offer.image || "/shopping-cart.png",
+        categoryId: String(offer.categoryId),
+        city: offer.city || "Goma",
+      })),
+    }];
+  }).slice(0, 8);
+};
 
 const FX_RATE_FC = 2800;
 
 const formatFc = (usd: number) =>
   `${(usd * FX_RATE_FC).toLocaleString("fr-FR")} FC`;
 
-export const PriceComparatorSection: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<string>(COMPARED_PRODUCTS[0].id);
+export const PriceComparatorSection: React.FC<{ products: DatabaseProduct[] }> = ({ products }) => {
+  const comparedProducts = useMemo(() => createComparedProducts(products), [products]);
+  const [selectedId, setSelectedId] = useState<string>("");
   const { addItem } = useCart();
 
   const activeProduct = useMemo(
     () =>
-      COMPARED_PRODUCTS.find((p) => p.id === selectedId) || COMPARED_PRODUCTS[0],
-    [selectedId]
+      comparedProducts.find((p) => p.id === selectedId) || comparedProducts[0],
+    [comparedProducts, selectedId]
   );
 
   const sortedOffers = useMemo(
-    () => [...activeProduct.offers].sort((a, b) => a.priceUsd - b.priceUsd),
+    () => activeProduct ? [...activeProduct.offers].sort((a, b) => a.priceUsd - b.priceUsd) : [],
     [activeProduct]
   );
 
@@ -188,18 +120,20 @@ export const PriceComparatorSection: React.FC = () => {
   const maxPrice = sortedOffers[sortedOffers.length - 1]?.priceUsd ?? 0;
   const maxSavingsUsd = Math.max(0, maxPrice - minPrice);
 
+  if (!activeProduct) return null;
+
   const handleAddOffer = (offer: VendorOffer) => {
     addItem(
       {
-        id: `${activeProduct.id}-${offer.sellerId}`,
-        name: `${activeProduct.name} (${offer.sellerName})`,
+        id: offer.productId,
+        name: activeProduct.name,
         price: offer.priceUsd,
-        image: activeProduct.imageUrl,
-        description: activeProduct.specs,
+        image: offer.imageUrl,
+        description: activeProduct.name,
         location: offer.neighborhood,
-        city: "Goma",
+        city: offer.city,
         country: "RDC",
-        categoryId: activeProduct.categoryId,
+        categoryId: offer.categoryId,
         updatedAt: new Date().toISOString(),
         user: {
           id: offer.sellerId,
@@ -209,7 +143,7 @@ export const PriceComparatorSection: React.FC = () => {
       },
       1
     );
-    toast.success(`${activeProduct.shortLabel} (${offer.sellerName}) ajouté au panier`);
+    toast.success(`${activeProduct.shortLabel} ajouté au panier`);
   };
 
   return (
@@ -220,11 +154,11 @@ export const PriceComparatorSection: React.FC = () => {
           <div className="flex items-center gap-2 mb-1">
             <Scale className="w-4 h-4 text-[#E67E22]" strokeWidth={1.75} />
             <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
-              Comparateur de prix à Goma
+              Comparateur de prix
             </h2>
           </div>
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Même article vérifié, plusieurs boutiques — repérez immédiatement l&apos;offre la moins chère
+            Produits au même nom proposés par plusieurs boutiques, classés du moins cher au plus cher
           </p>
         </div>
 
@@ -239,7 +173,7 @@ export const PriceComparatorSection: React.FC = () => {
 
       {/* Sélecteur de produit comparé */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar mb-4">
-        {COMPARED_PRODUCTS.map((item) => {
+        {comparedProducts.map((item) => {
           const isActive = item.id === activeProduct.id;
           return (
             <button
@@ -275,6 +209,7 @@ export const PriceComparatorSection: React.FC = () => {
                 src={activeProduct.imageUrl}
                 alt={activeProduct.name}
                 fill
+                unoptimized
                 className="object-contain p-3"
               />
             </div>

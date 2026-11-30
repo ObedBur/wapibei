@@ -175,12 +175,6 @@
   }
 }
 
-/* Hide the splash screen before hydration when it was already shown this session */
-.splash-seen #wapibei-splash {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
 body {
   font-family: var(--font-sans);
   background: hsl(var(--background));

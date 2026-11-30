@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { getSellerById, toggleFollowVendor } from '@/features/home/services/seller.service';
+import { getSellerById, getMockSellerById, toggleFollowVendor } from '@/features/home/services/seller.service';
 import { useAuth } from '@/context/AuthContext';
 import { StoreProfileHeader } from '@/features/vendors/components/StoreProfileHeader';
 import { StoreSections } from '@/features/vendors/components/StoreSections';
@@ -13,68 +13,43 @@ export default function SellerDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const [isLoading, setIsLoading] = useState(true);
-  const [sellerData, setSellerData] = useState<any>(null);
+  const sellerId = (Array.isArray(id) ? id[0] : id) || 'kivu-tech';
+  const [sellerData, setSellerData] = useState<any>(() => getMockSellerById(sellerId));
   const [isFollowed, setIsFollowed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     const fetchSeller = async () => {
       try {
-        setIsLoading(true);
-        if (id) {
-          const data = await getSellerById(id as string);
-          if (mounted) {
+        if (sellerId) {
+          const data = await getSellerById(sellerId);
+          if (mounted && data) {
             setSellerData(data);
             setIsFollowed(Boolean(data?.isFollowed));
           }
         }
       } catch (error) {
         console.error('Error fetching seller detail:', error);
-      } finally {
-        if (mounted) setIsLoading(false);
       }
     };
     fetchSeller();
     return () => {
       mounted = false;
     };
-  }, [id]);
+  }, [sellerId]);
 
   const handleToggleFollow = async () => {
     if (!isAuthenticated) {
       router.push('/login');
       return;
     }
-    const result = await toggleFollowVendor(id as string);
+    const result = await toggleFollowVendor(sellerId);
     if (result) {
       setIsFollowed(result.followed);
     } else {
       setIsFollowed((prev) => !prev);
     }
   };
-
-  if (isLoading) {
-    return (
-      <main className="flex flex-col flex-1 min-h-[calc(100vh-116px)] bg-neutral-100/60 dark:bg-black">
-        <div className="w-full h-[300px] sm:h-[360px] bg-neutral-200 dark:bg-neutral-900" />
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 -mt-16 relative z-10">
-          <div className="h-36 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10" />
-        </div>
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
-          <div className="h-12 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10 mb-8" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-80 bg-white dark:bg-[#141414] border border-black/10 dark:border-white/10"
-              />
-            ))}
-          </div>
-        </div>
-      </main>
-    );
-  }
 
   const displayName =
     sellerData?.boutiqueName ||

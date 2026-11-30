@@ -1,14 +1,14 @@
 {
   "name": "wapibei-monorepo",
   "private": true,
-  "packageManager": "pnpm@10.30.3",
+  "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
-    "install:all": "pnpm install",
+    "install:all": "bun install",
     "prisma:gen": "turbo prisma:generate",
-    "db:setup": "pnpm --filter backend prisma:migrate:prod && pnpm --filter backend prisma:seed"
+    "db:setup": "bun run --filter backend prisma:migrate:prod && bun run --filter backend prisma:seed"
   },
   "devDependencies": {
     "turbo": "latest"
@@ -30,5 +30,22 @@
   },
   "dependencies": {
     "reflect-metadata": "^0.2.2"
-  }
+  },
+  "overrides": {
+    "@nestjs/core": "10.4.22"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "trustedDependencies": [
+    "@nestjs/core",
+    "@prisma/engines",
+    "bcrypt",
+    "core-js",
+    "esbuild",
+    "prisma",
+    "sharp",
+    "unrs-resolver"
+  ]
 }

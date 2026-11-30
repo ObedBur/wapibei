@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, Clock, Search } from 'lucide-react';
 import { api } from '@/lib/axios';
 import { useT } from '@/i18n/useT';
 
@@ -78,44 +79,49 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isSearchExpanded, setIsSea
       relative group
     `}>
       {isSearchExpanded && (
-        <button 
+        <button
           type="button"
           onClick={() => setIsSearchExpanded(false)}
-          className="md:hidden mr-2 p-2 text-gray-500 hover:text-primary transition-colors"
+          aria-label={t('header.backToHome')}
+          className="md:hidden mr-2 p-2 text-neutral-500 hover:text-[#E67E22] transition-colors rounded-lg"
         >
-          <span className="material-symbols-outlined">arrow_back</span>
+          <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
         </button>
       )}
       <form onSubmit={handleSearch} className="relative w-full">
-        <input 
+        <input
           ref={searchInputRef}
-          type="text" 
+          type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.length >= 2 && setShowSuggestions(true)}
-          placeholder={t('search.placeholder')}  
-          className="w-full bg-gray-100 dark:bg-white/5 border-none rounded-full py-2 md:py-2.5 pl-9 md:pl-11 pr-4 text-[13px] md:text-sm focus:ring-2 focus:ring-primary/40 text-deep-blue dark:text-white placeholder-gray-500 transition-all"
+          placeholder={t('search.placeholder')}
+          className="w-full bg-neutral-100 dark:bg-white/5 border border-black/8 dark:border-white/10 rounded-full py-2 md:py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-[#E67E22] focus:bg-white dark:focus:bg-[#1a1a1a] text-neutral-900 dark:text-white placeholder:text-neutral-500 transition-colors"
         />
-        <button type="submit" className="absolute left-2.5 md:left-3.5 top-1.5 md:top-2.5 text-gray-400 hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-[18px] md:text-[20px] group-focus-within:text-primary">search</span>
+        <button
+          type="submit"
+          aria-label={t('header.search')}
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#E67E22] transition-colors"
+        >
+          <Search className="w-4 h-4 group-focus-within:text-[#E67E22]" strokeWidth={1.75} />
         </button>
 
         {/* Suggestions Dropdown */}
         {showSuggestions && suggestions.length > 0 && (
-          <div className="absolute top-full mt-2 w-full bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-2xl border border-gray-100 dark:border-white/10 overflow-hidden z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="absolute top-full mt-2 w-full bg-white dark:bg-[#1A1A1A] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] border border-black/10 dark:border-white/10 overflow-hidden z-[100]">
             {suggestions.map((s, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => handleSearch(undefined, s.text)}
-                className="w-full flex items-center justify-between gap-2 px-5 py-3 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-gray-50 dark:border-white/5 text-left overflow-hidden"
+                className="w-full flex items-center justify-between gap-2 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-black/5 dark:border-white/5 text-left overflow-hidden"
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
-                  <span className="material-symbols-outlined text-gray-400 text-[18px] shrink-0">history</span>
-                  <span className="text-[13px] md:text-sm font-medium text-gray-700 dark:text-gray-200 truncate">{s.text}</span>
+                  <Clock className="w-4 h-4 text-neutral-400 shrink-0" strokeWidth={1.75} />
+                  <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200 truncate">{s.text}</span>
                 </div>
                 {s.category && (
-                  <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest text-primary/60 bg-primary/5 px-2 py-0.5 rounded shrink-0 max-w-[35%] sm:max-w-none truncate">
+                  <span className="text-xs font-medium text-[#E67E22] bg-[#E67E22]/10 px-2 py-0.5 rounded shrink-0 max-w-[35%] sm:max-w-none truncate">
                     {s.category}
                   </span>
                 )}
