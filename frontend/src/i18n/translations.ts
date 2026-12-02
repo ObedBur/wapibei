@@ -245,6 +245,7 @@ export const TRANSLATIONS = {
         compare: 'Comparer',
       },
       backToHome: "Retour à l'accueil",
+      marketSignature: 'Marché local · Prix comparés',
       search: 'Rechercher',
       viewCart: 'Voir le panier',
       openMenu: 'Ouvrir le menu mobile',
@@ -1122,6 +1123,11 @@ export const TRANSLATIONS = {
       hero: {
         initializing: 'Initialisation du visuel...',
         exclusive: 'WapiBei Exclusive',
+        marketplaceTitle: 'Le marché local',
+        marketplaceTitleAccent: 'en un seul endroit.',
+        marketplaceDescription: 'Découvrez des produits de boutiques locales, comparez les prix et contactez directement les vendeurs.',
+        browseCategories: 'Parcourez les catégories',
+        categoriesUnavailable: 'Les catégories sont momentanément indisponibles.',
         goToSlide: 'Aller au slide {index}',
         fallbackSlides: {
           s1Title: "L'excellence à portée de main",
@@ -1495,6 +1501,7 @@ export const TRANSLATIONS = {
         compare: 'Compare',
       },
       backToHome: 'Back to home',
+      marketSignature: 'Local market · Compare prices',
       search: 'Search',
       viewCart: 'View cart',
       openMenu: 'Open mobile menu',
@@ -2359,6 +2366,11 @@ export const TRANSLATIONS = {
       hero: {
         initializing: 'Initializing the visual...',
         exclusive: 'WapiBei Exclusive',
+        marketplaceTitle: 'Your local marketplace',
+        marketplaceTitleAccent: 'all in one place.',
+        marketplaceDescription: 'Discover products from local shops, compare prices and contact sellers directly.',
+        browseCategories: 'Browse categories',
+        categoriesUnavailable: 'Categories are temporarily unavailable.',
         goToSlide: 'Go to slide {index}',
         fallbackSlides: {
           s1Title: 'Excellence within reach',
@@ -2732,6 +2744,7 @@ export const TRANSLATIONS = {
         compare: 'Linganisha',
       },
       backToHome: 'Rudi nyumbani',
+      marketSignature: 'Soko la ndani · Linganisha bei',
       search: 'Tafuta',
       viewCart: 'Tazama kikapu',
       openMenu: 'Fungua menyu ya simu',
@@ -3605,6 +3618,11 @@ export const TRANSLATIONS = {
       hero: {
         initializing: 'Inaanzisha picha...',
         exclusive: 'WapiBei Exclusive',
+        marketplaceTitle: 'Soko la karibu nawe',
+        marketplaceTitleAccent: 'katika sehemu moja.',
+        marketplaceDescription: 'Gundua bidhaa za maduka ya karibu, linganisha bei na uwasiliane moja kwa moja na wauzaji.',
+        browseCategories: 'Vinjari kategoria',
+        categoriesUnavailable: 'Kategoria hazipatikani kwa sasa.',
         goToSlide: 'Nenda kwenye slide {index}',
         fallbackSlides: {
           s1Title: 'Ubora karibu nawe',

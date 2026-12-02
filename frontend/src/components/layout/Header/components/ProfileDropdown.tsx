@@ -74,7 +74,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
         <button 
           type="button"
           onClick={() => setIsProfileOpen(!isProfileOpen)}
-          className="flex items-center gap-2 p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+          className="flex items-center gap-2 p-1  hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
           aria-label={t('header.myAccount')}
           aria-expanded={isProfileOpen}
           aria-haspopup="menu"
@@ -104,7 +104,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
       ) : (
         <Link 
           href="/login"
-          className="flex items-center justify-center w-10 h-10 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+          className="flex items-center justify-center w-10 h-10  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
           title={t('header.login')}
           aria-label={t('header.login')}
         >
@@ -115,7 +115,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
       {isAuthenticated && isProfileOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] w-60 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-black/10 dark:border-white/10 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
+          className="absolute right-0 top-[calc(100%+8px)] w-60 bg-white dark:bg-[#1a1a1a]  shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-black/10 dark:border-white/10 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 origin-top-right"
         >
           <div className="p-2">
             <div className="px-3 py-1.5 border-b border-black/5 dark:border-white/5 mb-1">
@@ -134,7 +134,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                   href={item.href}
                   role="menuitem"
                   onClick={() => setIsProfileOpen(false)}
-                  className="w-full flex items-center px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#E67E22]/10 hover:text-[#E67E22] transition-colors"
+                  className="w-full flex items-center px-3 py-2  text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#E67E22]/10 hover:text-[#E67E22] transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -145,7 +145,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                   href="/admin"
                   role="menuitem"
                   onClick={() => setIsProfileOpen(false)}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#2D5A27]/10 hover:text-[#2D5A27] transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2  text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-[#2D5A27]/10 hover:text-[#2D5A27] transition-colors"
                 >
                   <ShieldCheck className="w-4 h-4 text-neutral-400" strokeWidth={1.75} />
                   {t('header.admin')}
@@ -159,7 +159,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               type="button"
               role="menuitem"
               onClick={onLogout}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+              className="w-full flex items-center gap-2 px-3 py-2  text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.75} />
               {t('header.logout')}

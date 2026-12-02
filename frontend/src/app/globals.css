@@ -234,6 +234,33 @@ h1, h2, h3, h4, h5, h6 {
   scrollbar-width: none;
 }
 
+.category-menu-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(163 163 163 / 0.7) transparent;
+  scrollbar-gutter: stable;
+}
+
+.category-menu-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.category-menu-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.category-menu-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(163 163 163 / 0.7);
+  border-radius: 3px;
+}
+
+.dark .category-menu-scrollbar {
+  scrollbar-color: rgb(113 113 122 / 0.8) transparent;
+}
+
+.dark .category-menu-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(113 113 122 / 0.8);
+}
+
 /* ========================================
    E-COMMERCE UTILITIES
    ======================================== */

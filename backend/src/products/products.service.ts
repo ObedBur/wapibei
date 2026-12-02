@@ -92,6 +92,12 @@ function resolveLang(lang?: string): ProductLang {
     : 'fr';
 }
 
+function localizedSearchColumn(field: 'name' | 'description', lang?: string): string {
+  const resolved = resolveLang(lang);
+  const localizedField = `${field}${resolved === 'fr' ? 'Fr' : resolved === 'en' ? 'En' : 'Sw'}`;
+  return `COALESCE(NULLIF("${localizedField}", ''), "${field}", '')`;
+}
+
 /**
  * Renvoie le produit avec `name`/`description` localisés selon la langue.
  * Fallback : traduction si absente → nom/description de base.
@@ -126,18 +132,20 @@ export class ProductsService {
    * Helper pour récupérer les IDs de produits correspondants à une recherche textuelle avancée (ILIKE)
    * Évite les limitations de mode: 'insensitive' avec Prisma Accelerate.
    */
-  private async getSearchProductIds(search: string, limit: number = 100): Promise<string[] | undefined> {
+  private async getSearchProductIds(search: string, limit: number = 100, lang?: string): Promise<string[] | undefined> {
     try {
       if (!search) return undefined;
       const terms = search.trim().split(/\s+/).filter(t => t.length > 0);
       if (terms.length === 0) return undefined;
 
       const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const localizedName = localizedSearchColumn('name', lang);
+      const localizedDescription = localizedSearchColumn('description', lang);
 
-      const conditions = terms.map((_, i) => `("name" ~* $${(i * 2) + 1} OR "description" ~* $${(i * 2) + 2})`);
+      const conditions = terms.map((_, i) => `(${localizedName} ~* $${(i * 2) + 1} OR ${localizedDescription} ~* $${(i * 2) + 2})`);
       const joinedConditions = conditions.join(' AND ');
       
-      const nameConditions = terms.map((_, i) => `"name" ~* $${(i * 2) + 1}`);
+      const nameConditions = terms.map((_, i) => `${localizedName} ~* $${(i * 2) + 1}`);
       const joinedNameConditions = nameConditions.join(' AND ');
       
       const params: string[] = [];
@@ -157,7 +165,7 @@ export class ProductsService {
         AND ${joinedConditions}
         ORDER BY 
           CASE 
-            WHEN "name" ~* $${exactMatchParam} THEN 2
+            WHEN ${localizedName} ~* $${exactMatchParam} THEN 2
             WHEN ${joinedNameConditions} THEN 1 
             ELSE 0 
           END DESC,
@@ -169,67 +177,45 @@ export class ProductsService {
       
       return results.map(r => r.id);
     } catch (e: any) {
-      require('fs').writeFileSync('search-error.txt', (e.message || e.toString()) + '\n' + (e.stack || ''));
-      // Fallback
-      return undefined;
+      this.logger.error(`Localized product search failed: ${e?.message || e}`, e?.stack);
+      return [];
     }
   }
 
   /**
-   * Variante ciblée : recherche PRÉCISE basée UNIQUEMENT sur les champs de nom du produit
-   * (name, nameFr, nameEn, nameSw) — jamais la description.
+   * Recherche précise sur le nom qui sera affiché dans la langue demandée, jamais sur la description.
    * Utilisée par les suggestions et la comparaison ("Voir tous les résultats")
    * pour que les deux aient exactement la même logique.
    */
-  private async getSearchProductIdsByName(search: string, limit: number = 100): Promise<string[] | undefined> {
+  private async getSearchProductIdsByName(search: string, limit: number = 100, lang?: string): Promise<string[] | undefined> {
     try {
       if (!search) return undefined;
       const terms = search.trim().split(/\s+/).filter(t => t.length > 0);
       if (terms.length === 0) return undefined;
 
       const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const nameFields = ['name', 'nameFr', 'nameEn', 'nameSw'];
-      
-      const params: string[] = [];
-      
-      const conditions = terms.map(term => {
-        const escaped = `\\m${escapeRegex(term)}`;
-        const fieldConds = nameFields.map(f => {
-          params.push(escaped);
-          return `COALESCE("${f}", '') ~* $${params.length}`;
-        });
-        return `(${fieldConds.join(' OR ')})`;
-      });
-      const joinedConditions = conditions.join(' AND ');
-
-      const nameOnlyConditions = terms.map(term => {
-        params.push(`\\m${escapeRegex(term)}`);
-        return `COALESCE("name", '') ~* $${params.length}`;
-      });
-      const joinedNameConditions = nameOnlyConditions.join(' AND ');
-
-      params.push(`\\m${escapeRegex(search.trim())}`);
-      const exactMatchParam = params.length;
+      const localizedName = localizedSearchColumn('name', lang);
+      const orderedPrefixPattern = `\\m${terms.map(escapeRegex).join('.*\\m')}`;
+      const exactPhrasePattern = `^${escapeRegex(search.trim()).replace(/\s+/g, '[[:space:]]+')}$`;
 
       const queryString = `
         SELECT id FROM "Product"
         WHERE "isPublic" = true
-        AND ${joinedConditions}
+        AND ${localizedName} ~* $1
         ORDER BY
           CASE
-            WHEN "name" ~* $${exactMatchParam} THEN 2
-            WHEN ${joinedNameConditions} THEN 1
-            ELSE 0
+            WHEN ${localizedName} ~* $2 THEN 2
+            ELSE 1
           END DESC,
           "createdAt" DESC
         LIMIT ${limit}
       `;
 
-      const results = await this.prisma.$queryRawUnsafe<{ id: string }[]>(queryString, ...params);
+      const results = await this.prisma.$queryRawUnsafe<{ id: string }[]>(queryString, orderedPrefixPattern, exactPhrasePattern);
       return results.map(r => r.id);
     } catch (e: any) {
       this.logger.error(`Search-by-name failed: ${e?.message || e}`);
-      return undefined;
+      return [];
     }
   }
 
@@ -364,17 +350,20 @@ export class ProductsService {
     userId?: string;
     categoryId?: number;
     search?: string;
+    searchMode?: 'name';
     market?: string;
     page?: number;
     limit?: number;
     onlyPublic?: boolean;
     lang?: string;
   }) {
-    const { userId, categoryId, search, market, page = 1, limit = 50, onlyPublic, lang } = query;
+    const { userId, categoryId, search, searchMode, market, page = 1, limit = 50, onlyPublic, lang } = query;
     const resolved = resolveLang(lang);
     const skip = (page - 1) * limit;
 
-    const searchIds = await this.getSearchProductIds(search, 1000);
+    const searchIds = searchMode === 'name'
+      ? await this.getSearchProductIdsByName(search || '', 1000, lang)
+      : await this.getSearchProductIds(search, 1000, lang);
     if (searchIds && searchIds.length === 0) {
       return { items: [], total: 0, page, limit, pages: 0 };
     }
@@ -426,7 +415,7 @@ export class ProductsService {
     const resolved = resolveLang(lang);
     const skip = (page - 1) * limit;
 
-    const searchIds = await this.getSearchProductIds(search, 1000);
+    const searchIds = await this.getSearchProductIds(search, 1000, lang);
     if (searchIds && searchIds.length === 0) {
       return { items: [], total: 0, page, limit, pages: 0 };
     }
@@ -631,16 +620,20 @@ export class ProductsService {
    */
   async getSuggestions(query: string, lang?: string) {
     const resolved = resolveLang(lang);
-    const searchIds = await this.getSearchProductIdsByName(query, 20);
+    const searchIds = await this.getSearchProductIdsByName(query, 20, lang);
 
     const products = await this.prisma.product.findMany({
       where: {
         isPublic: true,
         ...(searchIds && { id: { in: searchIds } }),
       } as any,
-      select: { name: true, nameFr: true, nameEn: true, nameSw: true, category: { select: { name: true } } },
+      select: { id: true, name: true, nameFr: true, nameEn: true, nameSw: true, category: { select: { name: true } } },
       take: 20,
     });
+
+    if (searchIds) {
+      products.sort((a, b) => searchIds.indexOf(a.id) - searchIds.indexOf(b.id));
+    }
 
     // Déduplication côté JS (distinct non supporté par Prisma Accelerate)
     const seen = new Set<string>();
@@ -672,7 +665,7 @@ export class ProductsService {
     }
     const resolved = resolveLang(lang);
 
-    const searchIds = await this.getSearchProductIdsByName(search, 100);
+    const searchIds = await this.getSearchProductIdsByName(search, 100, lang);
     
     if (searchIds && searchIds.length === 0) {
       return { query: search, products: [] };

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Bell, Search, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Bell, Menu, Search, ShoppingBag } from "lucide-react";
 import { SearchBar } from "./components/SearchBar";
 import { DesktopHeader } from "./components/DesktopHeader";
-import { ProfileDropdown } from "./components/ProfileDropdown";
+import { MobileSidebar } from "./components/MobileSidebar";
 import Logo from "@/components/Logo";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -43,7 +43,8 @@ const HeaderOverlays = ({
 }) => {
   const { t } = useT();
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const [isMobileProfileOpen, setIsMobileProfileOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
   const { unreadCount } = useAppNotifications();
 
   const findCategoryByKeywords = (keywords: string[]) =>
@@ -100,7 +101,7 @@ const HeaderOverlays = ({
         {isAuthPage && (
           <Link
             href="/"
-            className="absolute left-4 p-2 rounded-lg bg-[#E67E22]/10 text-[#E67E22] hover:bg-[#E67E22]/20 transition-colors border border-[#E67E22]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+            className="absolute left-4 p-2  bg-[#E67E22]/10 text-[#E67E22] hover:bg-[#E67E22]/20 transition-colors border border-[#E67E22]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
             title={t("header.backToHome")}
           >
             <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
@@ -110,6 +111,7 @@ const HeaderOverlays = ({
         {!isSearchExpanded && (
           <Link
             href="/"
+            id="mobile-header-logo"
             aria-label="WapiBei — Accueil"
             className={`flex items-center cursor-pointer shrink-0 ${isAuthPage ? "mx-auto" : ""}`}
           >
@@ -129,7 +131,7 @@ const HeaderOverlays = ({
             <button
               type="button"
               onClick={() => setIsSearchExpanded(true)}
-              className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+              className="md:hidden flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
               aria-label={t("header.search")}
             >
               <Search className="w-5 h-5" strokeWidth={1.75} />
@@ -138,7 +140,7 @@ const HeaderOverlays = ({
             {isAuthenticated && (
               <Link
                 href="/notifications"
-                className="lg:hidden relative flex items-center justify-center w-10 h-10 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+                className="lg:hidden relative flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
                 aria-label={t("header.notifications")}
               >
                 <Bell className="w-5 h-5" strokeWidth={1.75} />
@@ -152,7 +154,7 @@ const HeaderOverlays = ({
 
             <Link
               href="/cart"
-              className="lg:hidden relative flex items-center justify-center w-10 h-10 rounded-lg text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+              className="lg:hidden relative flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
               aria-label={t("header.viewCart")}
             >
               <ShoppingBag className="w-5 h-5" strokeWidth={1.75} />
@@ -166,19 +168,31 @@ const HeaderOverlays = ({
               )}
             </Link>
 
-            <div className="lg:hidden flex items-center">
-              <ProfileDropdown
-                isAuthenticated={isAuthenticated}
-                isAuthLoading={isAuthLoading}
-                user={user}
-                onLogout={logout}
-                isProfileOpen={isMobileProfileOpen}
-                setIsProfileOpen={setIsMobileProfileOpen}
-              />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+              aria-label={t("header.menu")}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+            >
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
+            </button>
           </div>
         )}
       </div>
+
+      {!isAuthPage && (
+        <MobileSidebar
+          isOpen={isMobileMenuOpen}
+          onClose={closeMobileMenu}
+          navLinks={navLinks}
+          isAuthenticated={isAuthenticated}
+          isAuthLoading={isAuthLoading}
+          user={user}
+          onLogout={logout}
+        />
+      )}
     </>
   );
 };

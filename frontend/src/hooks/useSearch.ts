@@ -97,7 +97,7 @@ export function useSearch() {
 
         // Produits + suggestions (endpoint d'autocomplétion unifié avec la barre mobile)
         const [res, suggRes] = await Promise.all([
-          api.get('/products', { params: { search: normalizedQuery, limit: 10 } }),
+          api.get('/products', { params: { search: normalizedQuery, searchMode: 'name', limit: 10 } }),
           api.get('/products/suggestions', { params: { q: normalizedQuery } }),
         ]);
 
