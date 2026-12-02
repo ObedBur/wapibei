@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, Bell, Menu, Search, ShoppingBag } from "lucide-react";
@@ -12,7 +12,6 @@ import { useCart } from "@/features/cart/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useT } from "@/i18n/useT";
 import { useAppNotifications } from "@/hooks/useAppNotifications";
-import { getCategories } from "@/features/products/services/product.service";
 import { mockCategories } from "@/features/products/data/mocks";
 import { Category } from "@/types/category.types";
 import { translateCategoryName } from "@/i18n/categoryNames";
@@ -201,24 +200,6 @@ export const Header = () => {
   const pathname = usePathname();
   const { totalItems } = useCart();
   const { isAuthenticated, isLoading, user, logout } = useAuth();
-  const [categories, setCategories] = useState<Category[]>(mockCategories);
-  const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    getCategories()
-      .then((res) => {
-        if (mounted && res.success && res.data?.length) {
-          setCategories(res.data);
-        }
-      })
-      .finally(() => {
-        if (mounted) setIsCategoriesLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-[#111]">
@@ -230,8 +211,8 @@ export const Header = () => {
         isAuthLoading={isLoading}
         user={user}
         logout={logout}
-        categories={categories}
-        isCategoriesLoading={isCategoriesLoading}
+        categories={mockCategories}
+        isCategoriesLoading={false}
       />
     </header>
   );

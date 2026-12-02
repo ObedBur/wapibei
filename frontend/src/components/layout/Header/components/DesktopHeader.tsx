@@ -119,7 +119,9 @@ export const DesktopHeader = ({
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isCatOpen, setIsCatOpen] = useState(false);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    categories[0]?.id ?? null,
+  );
   const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
   const [isCategoryProductsLoading, setIsCategoryProductsLoading] = useState(false);
   const [categoryProductsError, setCategoryProductsError] = useState<string | null>(null);
@@ -145,29 +147,26 @@ export const DesktopHeader = ({
       return;
     }
 
-    const requestTimer = window.setTimeout(() => {
-      setIsCategoryProductsLoading(true);
-      getProducts({ categoryId: selectedCategoryId, limit: 14 }).then((response) => {
-        if (!isCurrentRequest) return;
+    setIsCategoryProductsLoading(true);
+    getProducts({ categoryId: selectedCategoryId, limit: 14 }).then((response) => {
+      if (!isCurrentRequest) return;
 
-        if (!response.success) {
-          setCategoryProducts([]);
-          setCategoryProductsError(response.message || t('search.noProducts'));
-        } else {
-          const productsForCategory = response.data.filter(
-            (product) => Number(product.categoryId) === selectedCategoryId,
-          );
-          categoryProductCache.current.set(cacheKey, productsForCategory);
-          setCategoryProducts(productsForCategory);
-        }
+      if (!response.success) {
+        setCategoryProducts([]);
+        setCategoryProductsError(response.message || t('search.noProducts'));
+      } else {
+        const productsForCategory = response.data.filter(
+          (product) => Number(product.categoryId) === selectedCategoryId,
+        );
+        categoryProductCache.current.set(cacheKey, productsForCategory);
+        setCategoryProducts(productsForCategory);
+      }
 
-        setIsCategoryProductsLoading(false);
-      });
-    }, 120);
+      setIsCategoryProductsLoading(false);
+    });
 
     return () => {
       isCurrentRequest = false;
-      window.clearTimeout(requestTimer);
     };
   }, [isCatOpen, selectedCategoryId, language, t]);
 

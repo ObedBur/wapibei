@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useSearch } from '@/hooks/useSearch';
 import { useT } from '@/i18n/useT';
-import { getCategories } from '@/features/products/services/product.service';
+import { mockCategories } from '@/features/products/data/mocks';
 import { Category } from '@/types/category.types';
 import { translateCategoryName } from '@/i18n/categoryNames';
 
@@ -36,20 +36,7 @@ export const GlobalSearch = () => {
     clearRecentSearches
   } = useSearch();
 
-  const [popularCategories, setPopularCategories] = React.useState<Category[]>([]);
-
-  // Catégories réelles pour le raccourci "Catégories populaires"
-  useEffect(() => {
-    let mounted = true;
-    getCategories().then((res) => {
-      if (mounted && res.success) {
-        setPopularCategories(res.data.slice(0, 4));
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const popularCategories: Category[] = mockCategories.slice(0, 4);
 
   // Handle click outside to close dropdown
   useEffect(() => {

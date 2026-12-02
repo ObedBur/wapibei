@@ -36,7 +36,7 @@ export const FeaturedStoresSection: React.FC<{ sellers: HomeSeller[] }> = ({ sel
             <Link
               key={store.id}
               href={`/sellers/${store.id}`}
-              className="group bg-neutral-50 dark:bg-white/5 border border-neutral-100 dark:border-white/8 rounded-xl overflow-hidden hover:border-[#E67E22]/30 transition-colors"
+              className="group bg-neutral-50 dark:bg-white/5 border border-neutral-200 dark:border-white/10 rounded-none overflow-hidden hover:border-[#E67E22]/50 transition-colors"
             >
               {/* Product image strip */}
               <div className="grid grid-cols-3 h-24 gap-px bg-neutral-200 dark:bg-white/10">
@@ -59,7 +59,7 @@ export const FeaturedStoresSection: React.FC<{ sellers: HomeSeller[] }> = ({ sel
               {/* Store info */}
               <div className="p-3 flex items-start gap-2">
                 {/* Avatar */}
-                <div className="w-9 h-9 rounded-lg overflow-hidden border border-neutral-200 dark:border-white/10 shrink-0 -mt-5 relative bg-white dark:bg-neutral-800">
+                <div className="w-9 h-9 rounded-none overflow-hidden border border-neutral-200 dark:border-white/10 shrink-0 -mt-5 relative bg-white dark:bg-neutral-800">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={store.avatarUrl || "/shopping-cart.png"}
@@ -91,7 +91,7 @@ export const FeaturedStoresSection: React.FC<{ sellers: HomeSeller[] }> = ({ sel
 
               {/* CTA */}
               <div className="px-3 pb-3">
-                <span className="block text-center text-[11px] font-medium text-[#E67E22] border border-[#E67E22]/30 rounded-md py-1 group-hover:bg-[#E67E22] group-hover:text-white transition-colors">
+                <span className="block text-center text-[11px] font-medium text-[#E67E22] border border-[#E67E22]/30 rounded-none py-1.5 group-hover:bg-[#E67E22] group-hover:text-white transition-colors">
                   Visiter la boutique
                 </span>
               </div>

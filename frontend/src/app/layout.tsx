@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { CartProvider } from "@/features/cart/context/CartContext";
@@ -13,6 +14,13 @@ const outfit = {
   variable: "--font-outfit",
   className: "font-sans",
 };
+
+const clashDisplay = localFont({
+  src: "./fonts/ClashDisplay-Variable.woff2",
+  variable: "--font-clash",
+  weight: "200 700",
+  display: "swap",
+});
 
 const readRequestLanguage = async () => {
   const cookieStore = await cookies();
@@ -68,7 +76,7 @@ export default async function RootLayout({
   const lang = await readRequestLanguage();
 
   return (
-    <html lang={lang} className={`scroll-smooth ${outfit.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang={lang} className={`scroll-smooth ${outfit.variable} ${clashDisplay.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;700&display=swap"

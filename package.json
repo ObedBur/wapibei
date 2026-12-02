@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "dev": "turbo dev",
+    "dev": "bun run --parallel --filter '*' dev",
     "build": "turbo build",
     "lint": "turbo lint",
     "install:all": "bun install",
