@@ -6,8 +6,7 @@ import { CartProvider } from "@/features/cart/context/CartContext";
 import { Toaster } from "@/components/ui/Toaster";
 import RootLayoutContent from "./RootLayoutContent";
 import { CookieConsent } from "@/components/CookieConsent";
-import { cookies } from 'next/headers';
-import { getOpenGraphLocale, resolveLanguage } from '@/i18n/translations';
+import { DEFAULT_LANGUAGE, getOpenGraphLocale } from '@/i18n/translations';
 
 // Utilisation d'une pile de polices système moderne pour éviter les délais de téléchargement Google Fonts
 const outfit = {
@@ -22,15 +21,13 @@ const clashDisplay = localFont({
   display: "swap",
 });
 
-const readRequestLanguage = async () => {
-  const cookieStore = await cookies();
-  return resolveLanguage(
-    cookieStore.get('lang')?.value ?? cookieStore.get('language')?.value,
-  );
-};
+// La langue est désormais appliquée côté client par SettingsContext
+// (document.documentElement.lang), ce qui permet au layout de rester statique
+// et autorise l'ISR sur les pages publiques comme la home.
+const readRequestLanguage = () => DEFAULT_LANGUAGE;
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const lang = await readRequestLanguage();
+  const lang = readRequestLanguage();
 
   return {
     title: {
@@ -68,12 +65,12 @@ export const generateMetadata = async (): Promise<Metadata> => {
     },
   };
 };
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const lang = await readRequestLanguage();
+  const lang = readRequestLanguage();
 
   return (
     <html lang={lang} className={`scroll-smooth ${outfit.variable} ${clashDisplay.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -10,7 +10,7 @@ import useT from '@/i18n/useT';
 
 const SELLERS_PER_PAGE = 10;
 
-export default function SellersPage() {
+function SellersPageContent() {
     const { t } = useT();
     const searchParams = useSearchParams();
     const [sellers, setSellers] = useState<Seller[]>(() => getMockActiveSellers());
@@ -169,5 +169,13 @@ export default function SellersPage() {
 
       </section>
     </main>
+  );
+}
+
+export default function SellersPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#fafafa] dark:bg-black" />}>
+      <SellersPageContent />
+    </Suspense>
   );
 }
