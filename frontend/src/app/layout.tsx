@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { CartProvider } from "@/features/cart/context/CartContext";
 import { Toaster } from "@/components/ui/Toaster";
-import { SplashScreen } from "@/components/layout/SplashScreen";
 import RootLayoutContent from "./RootLayoutContent";
 import { CookieConsent } from "@/components/CookieConsent";
-import { cookies } from 'next/headers';
-import { getOpenGraphLocale, resolveLanguage } from '@/i18n/translations';
+import { DEFAULT_LANGUAGE, getOpenGraphLocale } from '@/i18n/translations';
 
 // Utilisation d'une pile de polices système moderne pour éviter les délais de téléchargement Google Fonts
 const outfit = {
@@ -15,15 +14,20 @@ const outfit = {
   className: "font-sans",
 };
 
-const readRequestLanguage = async () => {
-  const cookieStore = await cookies();
-  return resolveLanguage(
-    cookieStore.get('lang')?.value ?? cookieStore.get('language')?.value,
-  );
-};
+const clashDisplay = localFont({
+  src: "./fonts/ClashDisplay-Variable.woff2",
+  variable: "--font-clash",
+  weight: "200 700",
+  display: "swap",
+});
+
+// La langue est désormais appliquée côté client par SettingsContext
+// (document.documentElement.lang), ce qui permet au layout de rester statique
+// et autorise l'ISR sur les pages publiques comme la home.
+const readRequestLanguage = () => DEFAULT_LANGUAGE;
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const lang = await readRequestLanguage();
+  const lang = readRequestLanguage();
 
   return {
     title: {
@@ -61,31 +65,24 @@ export const generateMetadata = async (): Promise<Metadata> => {
     },
   };
 };
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const lang = await readRequestLanguage();
+  const lang = readRequestLanguage();
 
   return (
-    <html lang={lang} className={`scroll-smooth ${outfit.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang={lang} className={`scroll-smooth ${outfit.variable} ${clashDisplay.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;700&display=swap"
           rel="stylesheet"
         />
-        {/* Hide the splash before first paint when it was already shown this session */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('wapibei_splash_seen')){document.documentElement.classList.add('splash-seen')}}catch(e){}`,
-          }}
-        />
       </head>
       <body className={`${outfit.className} antialiased text-deep-blue dark:text-white min-h-screen flex flex-col`}>
         <Providers>
           <CartProvider>
-            <SplashScreen />
             <RootLayoutContent>{children}</RootLayoutContent>
 
             <CookieConsent />

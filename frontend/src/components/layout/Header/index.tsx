@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowLeft, Bell, Menu, Search, ShoppingBag } from "lucide-react";
 import { SearchBar } from "./components/SearchBar";
-import { MobileSidebar } from "./components/MobileSidebar";
 import { DesktopHeader } from "./components/DesktopHeader";
+import { MobileSidebar } from "./components/MobileSidebar";
+import Logo from "@/components/Logo";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useT } from "@/i18n/useT";
 import { useAppNotifications } from "@/hooks/useAppNotifications";
+import { mockCategories } from "@/features/products/data/mocks";
+import { Category } from "@/types/category.types";
+import { translateCategoryName } from "@/i18n/categoryNames";
 
 /**
  * Inner component keyed by `pathname`.
@@ -23,6 +28,8 @@ const HeaderOverlays = ({
   isAuthLoading,
   user,
   logout,
+  categories,
+  isCategoriesLoading,
 }: {
   pathname: string;
   totalItems: number;
@@ -30,17 +37,39 @@ const HeaderOverlays = ({
   isAuthLoading: boolean;
   user: ReturnType<typeof useAuth>["user"];
   logout: () => Promise<void>;
+  categories: Category[];
+  isCategoriesLoading: boolean;
 }) => {
   const { t } = useT();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
   const { unreadCount } = useAppNotifications();
 
+  const findCategoryByKeywords = (keywords: string[]) =>
+    categories.find((cat) => {
+      const lower = cat.name.toLowerCase();
+      return keywords.some((kw) => lower.includes(kw));
+    });
+
+  const techCat = findCategoryByKeywords(["électron", "electron", "high-tech", "tech"]);
+  const modeCat = findCategoryByKeywords(["mode", "fashion", "vêtement", "vetement"]);
+
   const navLinks = [
-    { id: "/", label: t("header.nav.home"), icon: "home" },
-    { id: "/products", label: t("header.nav.products"), icon: "inventory_2" },
-    { id: "/sellers", label: t("header.nav.sellers"), icon: "store" },
+    { id: "/products", label: t("home.homeView.dealsTitle"), icon: "local_fire_department", highlight: true },
+    { id: "/products?sortBy=newest", label: t("home.homeView.newTitle"), icon: "fiber_new" },
+    { id: "/sellers", label: t("search.shops"), icon: "store" },
     { id: "/compare", label: t("header.nav.compare"), icon: "compare_arrows" },
+    {
+      id: techCat ? `/products?category=${techCat.id}` : "/products?search=Électronique",
+      label: techCat ? translateCategoryName(techCat.name, t) : t("home.categories.names.electronique"),
+      icon: "devices",
+    },
+    {
+      id: modeCat ? `/products?category=${modeCat.id}` : "/products?search=Mode",
+      label: modeCat ? translateCategoryName(modeCat.name, t) : t("home.categories.names.mode"),
+      icon: "checkroom",
+    },
   ];
 
   const isActive = (path: string) => pathname === path;
@@ -61,6 +90,8 @@ const HeaderOverlays = ({
         user={user}
         logout={logout}
         totalItems={totalItems}
+        categories={categories}
+        isCategoriesLoading={isCategoriesLoading}
       />
 
       <div
@@ -69,24 +100,21 @@ const HeaderOverlays = ({
         {isAuthPage && (
           <Link
             href="/"
-            className="absolute left-4 p-2 rounded-full bg-[#E67E22]/10 text-[#E67E22] hover:bg-[#E67E22]/20 transition-all border border-[#E67E22]/20"
+            className="absolute left-4 p-2  bg-[#E67E22]/10 text-[#E67E22] hover:bg-[#E67E22]/20 transition-colors border border-[#E67E22]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
             title={t("header.backToHome")}
           >
-            <span className="material-symbols-outlined text-[24px]">
-              arrow_back
-            </span>
+            <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
           </Link>
         )}
 
         {!isSearchExpanded && (
           <Link
             href="/"
-            className={`flex items-center gap-1.5 md:gap-2 cursor-pointer shrink-0 animate-in fade-in duration-300 ${isAuthPage ? "mx-auto" : ""}`}
+            id="mobile-header-logo"
+            aria-label="WapiBei — Accueil"
+            className={`flex items-center cursor-pointer shrink-0 ${isAuthPage ? "mx-auto" : ""}`}
           >
-
-            <h1 className="text-[18px] md:text-2xl font-black tracking-tighter uppercase">
-              <span className="text-[#E67E22]">Wapi</span><span className="text-[#2D5A27]">Bei</span>
-            </h1>
+            <Logo iconClassName="w-7 h-7 md:w-8 md:h-8" textClassName="text-lg md:text-2xl" />
           </Link>
         )}
 
@@ -98,29 +126,26 @@ const HeaderOverlays = ({
         )}
 
         {!isSearchExpanded && !isAuthPage && (
-          <div className="flex items-center gap-1 md:gap-3 shrink-0 animate-in fade-in duration-300">
+          <div className="flex items-center gap-1 md:gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => setIsSearchExpanded(true)}
-              className="md:hidden p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
+              className="md:hidden flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
               aria-label={t("header.search")}
             >
-              <span className="material-symbols-outlined text-[24px]">
-                search
-              </span>
+              <Search className="w-5 h-5" strokeWidth={1.75} />
             </button>
 
             {isAuthenticated && (
               <Link
                 href="/notifications"
-                className="lg:hidden relative p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
-                aria-label="Notifications"
+                className="lg:hidden relative flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+                aria-label={t("header.notifications")}
               >
-                <span className="material-symbols-outlined text-[24px]">
-                  notifications
-                </span>
+                <Bell className="w-5 h-5" strokeWidth={1.75} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 size-4 bg-[#E67E22] text-white text-[9px] font-black flex items-center justify-center rounded-full shadow-lg border border-white dark:border-black">
-                    {unreadCount > 9 ? '9+' : unreadCount}
+                  <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 bg-[#E67E22] text-white text-[10px] font-semibold flex items-center justify-center rounded-full tabular-nums ring-2 ring-white dark:ring-[#111]">
+                    {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </Link>
@@ -128,45 +153,45 @@ const HeaderOverlays = ({
 
             <Link
               href="/cart"
-              className="lg:hidden relative p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
+              className="lg:hidden relative flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
               aria-label={t("header.viewCart")}
             >
-              <span className="material-symbols-outlined text-[24px]">
-                shopping_bag
-              </span>
+              <ShoppingBag className="w-5 h-5" strokeWidth={1.75} />
               {totalItems > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 z-10 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#E67E22] px-1 text-[10px] font-black leading-none tabular-nums text-white shadow-md dark:border-[#111]"
+                  className="absolute top-1 right-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full ring-2 ring-white bg-[#E67E22] px-1 text-[10px] font-semibold leading-none tabular-nums text-white dark:ring-[#111]"
                 >
-                  {totalItems > 99 ? '99+' : totalItems}
+                  {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
             </Link>
 
             <button
-              onClick={() => setIsSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5"
-              aria-label={t("header.openMenu")}
-              aria-expanded={isSidebarOpen ? "true" : "false"}
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden flex size-11 shrink-0 items-center justify-center  text-neutral-700 dark:text-neutral-300 hover:text-[#E67E22] hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E67E22]"
+              aria-label={t("header.menu")}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
-              <span className="material-symbols-outlined text-[24px] md:text-[28px] font-bold">
-                menu
-              </span>
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         )}
       </div>
 
-      <MobileSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-        navLinks={navLinks}
-        isAuthenticated={isAuthenticated}
-        isAuthLoading={isAuthLoading}
-        user={user}
-        onLogout={logout}
-      />
+      {!isAuthPage && (
+        <MobileSidebar
+          isOpen={isMobileMenuOpen}
+          onClose={closeMobileMenu}
+          navLinks={navLinks}
+          isAuthenticated={isAuthenticated}
+          isAuthLoading={isAuthLoading}
+          user={user}
+          onLogout={logout}
+        />
+      )}
     </>
   );
 };
@@ -177,7 +202,7 @@ export const Header = () => {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 dark:bg-[#111]/80 backdrop-blur-lg border-b border-gray-100/50 dark:border-white/5">
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-[#111]">
       <HeaderOverlays
         key={pathname}
         pathname={pathname}
@@ -186,6 +211,8 @@ export const Header = () => {
         isAuthLoading={isLoading}
         user={user}
         logout={logout}
+        categories={mockCategories}
+        isCategoriesLoading={false}
       />
     </header>
   );

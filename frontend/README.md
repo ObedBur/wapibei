@@ -4,7 +4,7 @@ Application web Next.js (App Router) du projet WapiBei.
 
 ## Prérequis
 - Node.js (recommandé : Node 20+)
-- pnpm
+- Bun 1.4.4 (installer à la racine du monorepo avec `bun install`)
 
 ## Démarrage rapide
 
@@ -22,22 +22,22 @@ Variables importantes :
 ### 2) Lancer le frontend
 Depuis la racine du monorepo :
 ```bash
-pnpm frontend:dev
+bun run --filter frontend dev
 ```
 
 Ou directement dans `frontend/` :
 ```bash
-pnpm dev
+bun run dev
 ```
 
 URL locale (par défaut) : http://localhost:3000
 
 ## Scripts utiles
-- Dev : `pnpm dev` (ou `pnpm dev:turbo`)
-- Build : `pnpm build`
-- Start : `pnpm start`
-- Lint : `pnpm lint` (obligatoire avant PR)
-- Tests : `pnpm test` / `pnpm test:watch`
+- Dev : `bun run dev` (ou `bun run dev:turbo`)
+- Build : `bun run build`
+- Start : `bun run start`
+- Lint : `bun run lint`
+- Tests : `bun run test` / `bun run test:watch`
 
 ## Structure (repères)
 - `src/app` : routes (App Router) et pages (ex: dashboard vendeur)

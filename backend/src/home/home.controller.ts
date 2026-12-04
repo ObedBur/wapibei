@@ -31,6 +31,7 @@ export class HomeController {
       deals,
       newArrivals,
       bestSellers,
+      products,
     ] = await Promise.all([
       this.categoriesService.findAll(),
       this.sellersService.findActiveVendors(),
@@ -38,6 +39,7 @@ export class HomeController {
       this.productsService.getDeals(12, lang),
       this.productsService.getNewArrivals(12, lang),
       this.productsService.getBestSellers(12, lang),
+      this.productsService.getHomeProducts(60, lang),
     ]);
 
     return {
@@ -49,6 +51,7 @@ export class HomeController {
         deals,
         newArrivals,
         bestSellers,
+        products,
       },
     };
   }

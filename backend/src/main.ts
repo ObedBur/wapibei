@@ -92,8 +92,12 @@ async function bootstrap() {
         if (!origin) return callback(null, true);
         const isVercel = /\.vercel\.app$/.test(origin);
         const isLocalNetwork = /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$/.test(origin);
-        
-        if (isVercel || isLocalNetwork || explicitOrigins.includes(origin)) {
+        // Loopback sur n'importe quel port : le dev (3000) et les builds de
+        // production locaux (ex. 3100) doivent pouvoir appeler l'API. Une page
+        // distante ne peut pas usurper ces origines, elles restent donc sûres.
+        const isLoopback = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
+        if (isVercel || isLocalNetwork || isLoopback || explicitOrigins.includes(origin)) {
           callback(null, true);
         } else {
           callback(null, false); 

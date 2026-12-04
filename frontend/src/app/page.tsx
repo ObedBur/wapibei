@@ -1,58 +1,48 @@
-import { Suspense } from "react";
-import { getHomeSections } from "@/features/home/services/home.service";
 import { HomeClient } from "./home-client";
-import { ProductCardSkeleton } from "@/features/products/components/ProductCardSkeleton";
-import { Hero } from "@/features/home/components/Hero";
-import { TrustBar } from "@/features/home/components/TrustBar";
-import { CategoriesGrid } from "@/features/home/components/CategoriesGrid";
+import { DEFAULT_LANGUAGE } from "@/i18n/translations";
 
-function HomeLoadingFallback() {
+/**
+ * La home est servie en ISR : le HTML est pré-rendu et revalidé en arrière-plan
+ * toutes les 60 s. Le premier visiteur reçoit donc une réponse statique en
+ * quelques millisecondes au lieu d'attendre un rendu dynamique.
+ *
+ * La langue est celle par défaut (fr) côté serveur ; HomeClient recharge les
+ * sections dans la langue de l'utilisateur si elle diffère, sans bloquer
+ * l'affichage initial.
+ */
+export const revalidate = 60;
+
+const EMPTY_HOME_SECTIONS = {
+  categories: [],
+  sellers: [],
+  products: [],
+  deals: [],
+  newArrivals: [],
+  bestSellers: [],
+};
+
+export default async function Home() {
+  const apiUrl = (
+    process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:4000/api"
+  ).replace(/\/+$/, "");
+
+  let initialSections = EMPTY_HOME_SECTIONS;
+  try {
+    const response = await fetch(
+      `${apiUrl}/home/sections?lang=${encodeURIComponent(DEFAULT_LANGUAGE)}`,
+      { next: { revalidate: 60 } },
+    );
+    if (response.ok) {
+      const payload = await response.json();
+      if (payload?.success && payload.data) {
+        initialSections = { ...EMPTY_HOME_SECTIONS, ...payload.data };
+      }
+    }
+  } catch (error) {
+    console.error("Impossible de charger les données de la page d'accueil :", error);
+  }
+
   return (
-    <main aria-busy="true" aria-label="Chargement de l'accueil" className="flex min-h-screen flex-1 flex-col bg-white dark:bg-black">
-      <Hero slides={[]} />
-      <TrustBar />
-      <CategoriesGrid categories={[]} isLoading />
-
-      <section aria-label="Chargement des produits" className="py-10">
-        <div className="container mx-auto max-w-7xl px-4">
-          <div className="mb-6 flex gap-2 overflow-hidden">
-            {[0, 1, 2].map((item) => (
-              <div key={item} aria-hidden="true" className="h-10 w-32 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-white/10" />
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 md:gap-5 lg:grid-cols-5">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <ProductCardSkeleton key={index} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
-  );
-}
-
-async function HomeContent() {
-  const sections = await getHomeSections(12);
-
-  return (
-    <HomeClient
-      initialSections={{
-        categories: sections.categories || [],
-        sellers: sections.sellers || [],
-        heroSlides: sections.content.heroSlides || [],
-        howItWorksSteps: sections.content.howItWorksSteps || [],
-        deals: sections.deals || [],
-        newArrivals: sections.newArrivals || [],
-        bestSellers: sections.bestSellers || [],
-      }}
-    />
-  );
-}
-
-export default function Home() {
-  return (
-    <Suspense fallback={<HomeLoadingFallback />}>
-      <HomeContent />
-    </Suspense>
+    <HomeClient initialSections={initialSections} initialLanguage={DEFAULT_LANGUAGE} />
   );
 }

@@ -193,16 +193,19 @@ function LoginContent() {
                 >
                   {t("auth.login.emailLabel")} <span className="text-orange-500">*</span>
                 </label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t("auth.login.emailPlaceholder")}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value.toLowerCase())}
-                  error={emailError}
-                  required
-                  className="h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:ring-orange-500/20 rounded-2xl"
-                  icon={
+                <div className="relative">
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder={t("auth.login.emailPlaceholder")}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value.toLowerCase())}
+                    aria-invalid={Boolean(emailError)}
+                    aria-describedby={emailError ? "email-error" : undefined}
+                    required
+                    className="h-12 rounded-2xl border-slate-200 bg-white pl-12 focus:border-orange-500 focus:ring-orange-500/20 dark:border-slate-700 dark:bg-slate-900"
+                  />
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
@@ -217,8 +220,9 @@ function LoginContent() {
                         d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
                       />
                     </svg>
-                  }
-                />
+                  </span>
+                </div>
+                {emailError && <p id="email-error" className="text-sm text-red-600" role="alert">{emailError}</p>}
               </div>
 
               <div className="space-y-1.5">
@@ -236,15 +240,17 @@ function LoginContent() {
                     {t("auth.login.forgotPassword")}
                   </Link>
                 </div>
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  className="h-12 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:ring-orange-500/20 rounded-2xl"
-                  icon={
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="h-12 rounded-2xl border-slate-200 bg-white pl-12 pr-12 focus:border-orange-500 focus:ring-orange-500/20 dark:border-slate-700 dark:bg-slate-900"
+                  />
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
@@ -259,12 +265,12 @@ function LoginContent() {
                         d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
                       />
                     </svg>
-                  }
-                  rightElement={
-                    <button
+                  </span>
+                  <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="text-slate-400 hover:text-orange-600 transition-colors focus:outline-none"
+                      aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
                     >
                       {showPassword ? (
                         <svg
@@ -302,9 +308,8 @@ function LoginContent() {
                           />
                         </svg>
                       )}
-                    </button>
-                  }
-                />
+                  </button>
+                </div>
               </div>
             </div>
 

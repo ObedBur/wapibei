@@ -15,16 +15,13 @@ A NestJS-based backend application for managing products, orders, sellers, and a
 
 ## Prerequisites
 
-- Node.js v18+ 
+- Bun 1.4.4
 - PostgreSQL
-- npm or pnpm
 ## Installation
 
-1. Install dependencies:
+1. From the repository root, install dependencies:
 ```bash
-npm install
-# or
-pnpm install
+bun install
 ```
 
 2. Configure environment variables:
@@ -35,17 +32,17 @@ cp .env.example .env
 
 3. Generate Prisma client:
 ```bash
-npm run prisma:generate
+bun run prisma:generate
 ```
 
 4. Run database migrations:
 ```bash
-npm run prisma:migrate:dev
+bun run prisma:migrate:dev
 ```
 
 5. Seed database (optional):
 ```bash
-npm run prisma:seed
+bun run prisma:seed
 ```
 
 ## Running the Application

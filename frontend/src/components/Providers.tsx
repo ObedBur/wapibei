@@ -7,7 +7,6 @@ import { queryClient } from '@/lib/queryClient';
 import { AuthProvider } from '@/context/AuthContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { SettingsProvider } from '@/context/SettingsContext';
-import { LoadingProvider } from '@/context/LoadingContext';
 import { useNotificationsSocket } from '@/hooks/useNotificationsSocket';
 
 const ReactQueryDevtools = dynamic(
@@ -24,14 +23,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <SettingsProvider>
-        <LoadingProvider>
-          <AuthProvider>
-            <ToastProvider>
-              <NotificationsSocketBridge />
-              {children}
-            </ToastProvider>
-          </AuthProvider>
-        </LoadingProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <NotificationsSocketBridge />
+            {children}
+          </ToastProvider>
+        </AuthProvider>
       </SettingsProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

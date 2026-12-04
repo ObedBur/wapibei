@@ -141,6 +141,7 @@ export class ProductsController {
     @Query('market') market?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('searchMode') searchMode?: string,
     @Query('lang') lang?: string,
   ) {
     const result = await this.productsService.findAll({
@@ -149,6 +150,7 @@ export class ProductsController {
       market,
       page: page ? parseInt(page) : undefined,
       limit: limit ? parseInt(limit) : undefined,
+      searchMode: searchMode === 'name' ? 'name' : undefined,
       lang,
     });
 

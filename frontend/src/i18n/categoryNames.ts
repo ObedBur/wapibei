@@ -1,18 +1,21 @@
 "use client";
 
 const CATEGORY_NAME_KEYS: Record<string, string> = {
-  'Agricole': 'home.categories.names.agricultural',
-  'High-Tech': 'home.categories.names.highTech',
-  'Mode': 'home.categories.names.mode',
-  'Maison': 'home.categories.names.maison',
-  'Alimentation': 'home.categories.names.alimentation',
-  'Beauté & Santé': 'home.categories.names.beauteSante',
-  'Sport & Loisirs': 'home.categories.names.sportLoisirs',
-  'Auto & Moto': 'home.categories.names.autoMoto',
-  'Boutique Express': 'home.categories.names.boutiqueExpress',
-  'Services & Travaux': 'home.categories.names.servicesTravaux',
-  'Bureautique': 'home.categories.names.bureautique',
-  'Divers': 'home.categories.names.divers',
+  'Électronique':          'home.categories.names.electronique',
+  'Énergie':               'home.categories.names.energie',
+  'Alimentation':          'home.categories.names.alimentation',
+  'Mode':                  'home.categories.names.mode',
+  'Maison':                'home.categories.names.maison',
+  'Agriculture':           'home.categories.names.agriculture',
+  'Automobile':            'home.categories.names.automobile',
+  'Beauté & Bien-être':    'home.categories.names.beauteBienetre',
+  'Services':              'home.categories.names.services',
+  'Informatique':          'home.categories.names.informatique',
+  'Sport & Loisirs':       'home.categories.names.sportLoisirs',
+  'Bébé & Enfants':        'home.categories.names.bebeEnfants',
+  'Construction':          'home.categories.names.construction',
+  'Immobilier':            'home.categories.names.immobilier',
+  'Éducation & Formation': 'home.categories.names.educationFormation',
 };
 
 export const translateCategoryName = (
@@ -22,6 +25,7 @@ export const translateCategoryName = (
   const key = CATEGORY_NAME_KEYS[name];
   if (!key) return name;
   const translated = t(key);
+  // Si la clé de traduction n'existe pas encore, retourner le nom brut
   return translated.startsWith('home.categories.names.') ? name : translated;
 };
 
