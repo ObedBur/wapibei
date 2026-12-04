@@ -261,7 +261,7 @@ export const MarketplaceHero: FC<MarketplaceHeroProps> = ({ categories, products
       onBlurCapture={() => setIsPaused(false)}
       className="border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-neutral-950"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[0.92fr_1.08fr] lg:gap-8 lg:px-8 lg:py-5">
+      <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-4 md:px-6 sm:py-5 lg:grid-cols-[0.92fr_1.08fr] lg:gap-8 lg:py-5 xl:px-8">
         {/* Colonne gauche : texte synchronisé avec la catégorie active + sélecteur 5 catégories */}
         <div className="flex min-w-0 flex-col items-start">
           {activeSlide ? (

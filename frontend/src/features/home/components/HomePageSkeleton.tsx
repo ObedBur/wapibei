@@ -15,7 +15,7 @@ const ProductCardSkeleton = () => (
 );
 
 const ProductSectionSkeleton = () => (
-  <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-hidden="true">
+  <section className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 xl:px-8" aria-hidden="true">
     <div className="mb-4 flex items-end justify-between border-b border-neutral-200 pb-3 dark:border-white/10">
       <div className="space-y-2">
         <Skeleton className="h-5 w-36 rounded-sm" />
@@ -37,7 +37,7 @@ export function HomePageSkeleton() {
       className="flex min-h-[calc(100vh-116px)] flex-1 flex-col bg-neutral-100/60 pb-0 dark:bg-black"
     >
       <section className="border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-neutral-950" aria-hidden="true">
-        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 lg:px-8 lg:py-7">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 md:px-6 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 lg:py-7 xl:px-8">
           <div className="space-y-3">
             <Skeleton className="h-3 w-40 rounded-sm" />
             <div className="space-y-2">
@@ -70,7 +70,7 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-hidden="true">
+      <section className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 xl:px-8" aria-hidden="true">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Skeleton className="h-5 w-36 rounded-sm" />
@@ -91,7 +91,7 @@ export function HomePageSkeleton() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-hidden="true">
+      <section className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 xl:px-8" aria-hidden="true">
         <div className="mb-4 flex items-center justify-between border-b border-neutral-200 pb-3 dark:border-white/10">
           <div className="space-y-2">
             <Skeleton className="h-5 w-44 rounded-sm" />
@@ -129,7 +129,7 @@ export function HomePageSkeleton() {
       <ProductSectionSkeleton />
       <ProductSectionSkeleton />
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-hidden="true">
+      <section className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 xl:px-8" aria-hidden="true">
         <div className="mb-4 flex items-center justify-between">
           <div className="space-y-2">
             <Skeleton className="h-5 w-40 rounded-sm" />

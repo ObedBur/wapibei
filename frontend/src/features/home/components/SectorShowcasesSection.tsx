@@ -25,7 +25,7 @@ type HomeProduct = {
   price: number;
   originalPrice?: number | null;
   image?: string | null;
-  categoryId: number;
+  categoryId: string | number;
   category?: { id: number; name: string };
   city?: string | null;
   market?: string | null;
@@ -65,14 +65,14 @@ export const SectorShowcasesSection: React.FC<{
 
   if (populatedCategories.length === 0) {
     return (
-      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 text-sm text-neutral-500">
+      <section className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8 py-10 text-sm text-neutral-500">
         Les produits publiés apparaîtront ici.
       </section>
     );
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-10">
+    <div className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8 pt-4 space-y-10">
       {populatedCategories.map(({ category, products: items }) => {
         const SectorIcon = ICONS[category.icon?.toLowerCase() ?? ""] ?? ShoppingBag;
         return (

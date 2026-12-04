@@ -44,7 +44,7 @@ type DatabaseProduct = {
   name: string;
   price: number;
   image?: string | null;
-  categoryId: number;
+  categoryId: string | number;
   category?: { name: string };
   city?: string | null;
   market?: string | null;
@@ -147,7 +147,7 @@ export const PriceComparatorSection: React.FC<{ products: DatabaseProduct[] }> =
   };
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+    <section className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8 pt-8 pb-6">
       {/* En-tête de section */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 border-b border-black/8 dark:border-white/10 pb-3">
         <div>
@@ -251,7 +251,7 @@ export const PriceComparatorSection: React.FC<{ products: DatabaseProduct[] }> =
           </div>
         </div>
 
-        {/* Colonne droite : 3 offres classées du moins cher au plus cher */}
+        {/* Colonne droite : offres classées du moins cher au plus cher, sur la hauteur exacte de la fiche */}
         <div className="lg:col-span-8 flex flex-col gap-3">
           {sortedOffers.map((offer, index) => {
             const isCheapest = index === 0;
@@ -260,7 +260,7 @@ export const PriceComparatorSection: React.FC<{ products: DatabaseProduct[] }> =
             return (
               <div
                 key={`${activeProduct.id}-${offer.sellerId}-${index}`}
-                className={`bg-white dark:bg-[#141414] border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                className={`bg-white dark:bg-[#141414] border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors lg:flex-1 ${
                   isCheapest
                     ? "border-[#2D5A27]"
                     : "border-black/10 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/25"

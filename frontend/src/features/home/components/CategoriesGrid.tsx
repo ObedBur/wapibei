@@ -65,7 +65,7 @@ export const CategoriesGrid: React.FC<{ categories: Category[]; isLoading?: bool
 
   if (isLoading) {
     return (
-      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+      <section className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8 pt-6 pb-2">
         <div className="flex items-center justify-between mb-3">
           <div className="h-5 w-48 bg-neutral-200 dark:bg-white/10" />
           <div className="h-7 w-28 bg-neutral-100 dark:bg-white/5" />
@@ -87,7 +87,7 @@ export const CategoriesGrid: React.FC<{ categories: Category[]; isLoading?: bool
   }
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2">
+    <section className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8 pt-4 pb-2">
       {/* En-tête compact sur 1 ligne */}
       <div className="flex items-center justify-between gap-4 mb-3">
         <div className="flex items-baseline gap-2.5 min-w-0">

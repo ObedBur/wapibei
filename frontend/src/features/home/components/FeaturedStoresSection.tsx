@@ -10,7 +10,7 @@ export const FeaturedStoresSection: React.FC<{ sellers: HomeSeller[] }> = ({ sel
 
   return (
     <section className="py-10 bg-white dark:bg-[#0f0f0f] border-t border-neutral-100 dark:border-white/5">
-      <div className="container mx-auto max-w-6xl px-4">
+      <div className="w-full max-w-7xl mx-auto px-4 md:px-6 xl:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col items-start gap-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
           <div>
